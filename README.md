@@ -63,7 +63,9 @@ Deskripsi bentuk tangan perlu diverifikasi guru SLB / pedoman resmi SIBI.
 
 ## 📱 Aplikasi Android (APK)
 
-File siap pasang: **`dist/IsyaratSIBI-1.1.0.apk`** (Android 8.0+, ±30 MB, berjalan tanpa internet).
+APK terbaru selalu tersedia di **[Releases → Sahabat Kata APK terbaru](https://github.com/syauqigiffarirachman/Sahabat-Kata_SIBI/releases/tag/apk-terbaru)**
+(Android 8.0+, ±33 MB, berjalan tanpa internet). APK dibuat ulang otomatis oleh GitHub Actions
+setiap ada perubahan isi aplikasi yang di-push ke `main`.
 Isinya: Belajar huruf (foto tangan + wajah bicara + suara manusia), Kamus, Kuis, Eja kata, dan
 Kamera & suara (isyarat → teks dengan MediaPipe di HP, suara/teks → isyarat).
 Cara pasang, build ulang, dan kunci tanda tangan: lihat [android/README.md](android/README.md).
@@ -160,6 +162,10 @@ python desktop_app.py
 ## 🎓 Menambah & Melatih Dataset Baru
 
 Jika Anda ingin merekam huruf baru atau memperkaya dataset:
+
+> **Mengambil atau mengirim dataset tanpa VS Code / terminal** (lewat browser atau
+> GitHub Desktop): lihat **[PANDUAN_DATASET.md](PANDUAN_DATASET.md)**. Setelah dataset
+> di-push, GitHub otomatis melatih ulang model dan membuat APK baru.
 
 1. **Merekam Data Isyarat Baru:**
    ```bash
