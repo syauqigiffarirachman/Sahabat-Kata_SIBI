@@ -1,0 +1,191 @@
+# Bangun APK Sahabat Kata otomatis setiap ada push ke main yang mengubah isi aplikasi.
+#
+# - Hanya berjalan bila file yang memengaruhi APK berubah (lihat "paths").
+#   Perubahan README, dokumen, tes, atau versi Streamlit saja tidak memicu build.
+# - Bila dataset kamera (training/dataset) berubah, model huruf HP dilatih ulang,
+#   lalu model dan versi web (docs/) ikut diperbarui dan di-commit balik ke main.
+# - APK diunggah ke SATU rilis bernama "apk-terbaru" yang diganti setiap build,
+#   jadi APK tidak menumpuk. Nama file memuat tanggal dan kode commit.
+# - Tanda tangan rilis memakai GitHub Secrets (lihat android/README.md).
+#   Tanpa Secrets, APK tetap dibuat tetapi bertanda tangan debug.
+
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mobile/**"
+      - "sibi/content.py"
+      - "sibi/kosakata.py"
+      - "sibi/mulut.js"
+      - "sibi/mulut.css"
+      - "sibi/data/suara.json"
+      - "static/hands/foto/*.webp"
+      - "static/gambar/**"
+      - "static/bibir/**"
+      - "static/suara/**"
+      - "hand_landmarker.task"
+      - "training/dataset/**"
+      - "android/**"
+      - "!android/**/*.md"
+      - "tools/build_mobile.py"
+      - "tools/build_model_mobile.py"
+      - ".github/workflows/build-apk.yml"
+  workflow_dispatch:
+    inputs:
+      latih_ulang:
+        description: "Latih ulang model huruf dari dataset"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+# Push beruntun: build lama dibatalkan, hanya yang terbaru yang diteruskan.
+concurrency:
+  group: build-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Cek apakah dataset kamera berubah
+        id: dataset
+        env:
+          SEBELUM: ${{ github.event.before }}
+          MANUAL: ${{ inputs.latih_ulang }}
+        run: |
+          ubah=false
+          if [ "$MANUAL" = "true" ]; then
+            ubah=true
+          elif [ -n "$SEBELUM" ] && [ "$SEBELUM" != "0000000000000000000000000000000000000000" ] \
+               && git cat-file -e "$SEBELUM^{commit}" 2>/dev/null; then
+            git diff --name-only "$SEBELUM" HEAD -- training/dataset | grep -q . && ubah=true
+          fi
+          echo "ubah=$ubah" >> "$GITHUB_OUTPUT"
+          echo "Dataset berubah: $ubah"
+
+      - name: Pasang pustaka Python
+        run: |
+          pip install --upgrade pip
+          if [ "${{ steps.dataset.outputs.ubah }}" = "true" ]; then
+            pip install numpy pandas scikit-learn
+          fi
+
+      - name: Latih ulang model huruf HP
+        if: steps.dataset.outputs.ubah == 'true'
+        run: python tools/build_model_mobile.py
+
+      - name: Rakit aset aplikasi (APK dan web)
+        run: |
+          python tools/build_mobile.py
+          python tools/build_mobile.py --web
+
+      - name: Siapkan kunci tanda tangan
+        id: kunci
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/sibi-rilis.jks
+            {
+              echo "storeFile=sibi-rilis.jks"
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "keyPassword=$KEY_PASSWORD"
+            } > android/keystore.properties
+            echo "jenis=rilis" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Secrets kunci belum diisi, APK ditandatangani dengan kunci debug."
+            echo "jenis=debug" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build APK
+        id: build
+        run: |
+          kode=$(( ${{ github.run_number }} + 2 ))
+          nama="1.2.${{ github.run_number }}"
+          cd android
+          gradle --no-daemon assembleRelease -PkodeVersi=$kode -PnamaVersi=$nama
+          tgl=$(TZ=Asia/Jakarta date +%Y-%m-%d)
+          pendek=$(git rev-parse --short HEAD)
+          berkas="SahabatKata-$tgl-$pendek.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/$berkas"
+          echo "berkas=$RUNNER_TEMP/$berkas" >> "$GITHUB_OUTPUT"
+          echo "nama=$nama" >> "$GITHUB_OUTPUT"
+          echo "tgl=$tgl" >> "$GITHUB_OUTPUT"
+          echo "pendek=$pendek" >> "$GITHUB_OUTPUT"
+
+      - name: Hapus kunci dari runner
+        if: always()
+        run: rm -f android/sibi-rilis.jks android/keystore.properties
+
+      - name: Commit balik model dan versi web
+        run: |
+          git add mobile/www/model/huruf.json docs
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan model/web."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Perbarui model huruf dan versi web otomatis [skip ci]"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          echo "::warning::Gagal mendorong model/web terbaru; jalankan build_mobile.py --web secara lokal."
+
+      - name: Terbitkan ke rilis "apk-terbaru"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BERKAS: ${{ steps.build.outputs.berkas }}
+          NAMA: ${{ steps.build.outputs.nama }}
+          TGL: ${{ steps.build.outputs.tgl }}
+          PENDEK: ${{ steps.build.outputs.pendek }}
+          JENIS: ${{ steps.kunci.outputs.jenis }}
+          PESAN: ${{ github.event.head_commit.message }}
+          OLEH: ${{ github.actor }}
+        run: |
+          gh release delete apk-terbaru --cleanup-tag --yes 2>/dev/null || true
+          {
+            echo "**Dibuat:** $TGL (versi $NAMA, commit \`$PENDEK\`, oleh $OLEH)"
+            echo
+            echo "**Perubahan terakhir:**"
+            echo
+            echo "${PESAN:-dijalankan manual}"
+            echo
+            if [ "$JENIS" = "debug" ]; then
+              echo "> ⚠️ APK ini bertanda tangan debug: hapus dulu aplikasi lama di HP sebelum memasang."
+            else
+              echo "Pasang langsung di HP: APK ini menimpa versi sebelumnya tanpa menghapus data."
+            fi
+          } > "$RUNNER_TEMP/catatan.md"
+          gh release create apk-terbaru "$BERKAS" \
+            --target "$GITHUB_SHA" \
+            --title "Sahabat Kata APK terbaru ($TGL)" \
+            --notes-file "$RUNNER_TEMP/catatan.md" \
+            --latest

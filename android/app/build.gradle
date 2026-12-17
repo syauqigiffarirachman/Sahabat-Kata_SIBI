@@ -15,8 +15,9 @@ android {
         applicationId 'id.sibi.isyarat'
         minSdk 26
         targetSdk 34
-        versionCode 2
-        versionName '1.1.0'
+        // GitHub Actions mengisi kodeVersi/namaVersi tiap build agar APK baru bisa menimpa yang lama.
+        versionCode((project.findProperty('kodeVersi') ?: '2') as int)
+        versionName(project.findProperty('namaVersi') ?: '1.1.0')
     }
 
     signingConfigs {
