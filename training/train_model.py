@@ -53,7 +53,7 @@ def train_sibi(
         return None
 
     print("=" * 60)
-    print("🚀 MEMULAI PELATIHAN MODEL SIBI TRANSLATOR")
+    print("🚀 MEMULAI PELATIHAN MODEL SAHABAT KATA")
     print("=" * 60)
     print(f"Direktori Dataset : {data_path}")
     print(f"Jumlah File Data  : {len(csv_files)} file")

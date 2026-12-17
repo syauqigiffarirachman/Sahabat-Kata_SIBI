@@ -1,3 +1,4 @@
+from pathlib import Path
 """Pengujian konten belajar & komponen tampilan kamus (tanpa Streamlit)."""
 
 import string
@@ -48,12 +49,33 @@ def test_tangan_realistis_punya_telapak_dan_lima_jari():
 from sibi import kosakata
 
 
-def test_kosakata_banyak_dan_tanpa_duplikat():
+def test_kosakata_keseharian_dan_tanpa_duplikat():
+    # Dipersempit ke materi keseharian siswa (masukan guru SLB), tapi tetap cukup untuk kuis.
     semua = kosakata.semua_kata()
     kunci = [kosakata.kunci(k) for k, _e, _kat in semua]
-    assert len(semua) >= 250
+    assert 150 <= len(semua) <= 300
     assert len(kunci) == len(set(kunci))
     assert all(e for _k, e, _kat in semua)
+    for kat in ("Hewan", "Alat tulis & sekolah", "Perasaan", "Bagian tubuh"):
+        assert kat in content.KATEGORI
+
+
+def test_gambar_situasi_tersedia():
+    """Setiap "img:<nama>" harus punya file static/gambar/<nama>.webp."""
+    folder = Path(__file__).resolve().parents[1] / "static" / "gambar"
+    semua = [e for _k, e, _kat in kosakata.semua_kata()] + [e for _k, e in content.KALIMAT]
+    semua += [e for items in content.CONTOH_KATA.values() for _k, e in items]
+    for e in semua:
+        if e.startswith("img:"):
+            assert (folder / f"{e[4:]}.webp").is_file(), e
+
+
+def test_kuis_kata_cukup_per_kategori():
+    """Opsi kuis kata diambil dari kategori yang sama: tiap kategori kuis perlu >= 4 kata."""
+    from collections import Counter
+    n = Counter(kat for k, _e, kat in kosakata.semua_kata()
+                if kat != content.KATA_BANTU and k.isalpha() and 3 <= len(k) <= 8)
+    assert all(v >= 4 for v in n.values()), n
 
 
 def test_semua_kata_di_kalimat_ada_di_kosakata():

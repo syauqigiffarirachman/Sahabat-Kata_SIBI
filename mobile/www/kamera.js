@@ -5,6 +5,7 @@
 // sama dengan versi desktop, lihat tools/build_model_mobile.py) menebak hurufnya.
 // Normalisasi sama persis dengan sibi/core/normalize.py.
 import { ucapkan, diam, bisaDengar, dengar } from "./suara.js";
+import { gbr } from "./gambar.js";
 import { kunci, token, judul as judulKata, saranKata, saranKalimat, rapikan } from "./kosakata.js";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -347,11 +348,11 @@ function subKamera(el, alat) {
     if (saran.length === 1 && kunci(saran[0][0]) === sedang) saran = [];
     $("#saran-kata", el).innerHTML = saran.length
       ? `<p class="kecil judul-saran">Maksudnya kata ini? Tekan untuk memakai:</p><div class="saran">${saran.map(([k, e]) =>
-        `<button type="button" class="btn saran-btn" data-kata="${esc(k)}">${e} ${esc(k)}</button>`).join("")}</div>` : "";
+        `<button type="button" class="btn saran-btn" data-kata="${esc(k)}">${gbr(e, "mini")} ${esc(k)}</button>`).join("")}</div>` : "";
     const kal = saranKalimat(s.teks, 3);
     $("#saran-kal", el).innerHTML = kal.length
       ? `<p class="kecil judul-saran">Kalimat yang mirip:</p>${kal.map(([k, e]) =>
-        `<button type="button" class="btn lebar saran-kal" data-kal="${esc(k)}">${e} ${esc(k)}</button>`).join("")}` : "";
+        `<button type="button" class="btn lebar saran-kal" data-kal="${esc(k)}">${gbr(e, "mini")} ${esc(k)}</button>`).join("")}` : "";
     $("#tip-mode", el).textContent = TIP[s.mode];
   };
   const tambahKata = (kata) => { s.teks = (s.teks.trimEnd() ? `${s.teks.trimEnd()} ` : "") + `${kata} `; };

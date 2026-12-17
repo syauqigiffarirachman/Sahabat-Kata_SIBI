@@ -1,6 +1,6 @@
-# Isyarat SIBI — aplikasi Android (APK)
+# Sahabat Kata — aplikasi Android (APK)
 
-Aplikasi HP ini adalah versi offline dari SIBI Translator: Belajar huruf (foto tangan,
+Aplikasi HP ini adalah versi offline dari Sahabat Kata: Belajar huruf (foto tangan,
 wajah bicara + suara manusia), Kamus kata, Kuis, Eja kata, serta Kamera & suara
 (isyarat → teks dan suara/teks → isyarat). Semuanya berjalan di HP tanpa internet.
 
@@ -9,7 +9,7 @@ wajah bicara + suara manusia), Kamus kata, Kuis, Eja kata, serta Kamera & suara
 1. Salin `dist/IsyaratSIBI-1.1.0.apk` ke HP (kabel USB, Google Drive, atau WhatsApp ke diri sendiri).
 2. Buka file APK di HP. Bila diminta, izinkan **Instal aplikasi tidak dikenal** untuk aplikasi
    yang dipakai membuka file (mis. File Manager / Chrome).
-3. Buka **Isyarat SIBI**. Izin kamera diminta saat fitur Kamera dipakai, izin mikrofon saat tombol *Bicara* dipakai.
+3. Buka **Sahabat Kata**. Izin kamera diminta saat fitur Kamera dipakai, izin mikrofon saat tombol *Bicara* dipakai.
 
 Syarat: Android 8.0 ke atas. Suara huruf & contoh kata sudah ada di dalam APK; kata lain
 memakai suara Bahasa Indonesia bawaan HP (Google TTS). Fitur *Bicara* memakai pengenal

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4C6FFF">
-<title>Isyarat SIBI</title>
+<title>Sahabat Kata</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <header class="appbar">
   <span class="logo" aria-hidden="true">🤟</span>
-  <div class="judul"><b>Isyarat SIBI</b><small id="subjudul">Belajar huruf</small></div>
+  <div class="judul"><b>Sahabat Kata</b><small id="subjudul">Belajar huruf</small></div>
   <button type="button" id="btn-info" class="ikon-btn" aria-label="Tentang aplikasi">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"/></svg>
   </button>
@@ -46,15 +46,15 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <dialog id="tentang" aria-labelledby="tentang-judul">
-  <h2 id="tentang-judul">Tentang Isyarat SIBI</h2>
+  <h2 id="tentang-judul">Tentang Sahabat Kata</h2>
   <p>Media belajar huruf dan kata Sistem Isyarat Bahasa Indonesia (SIBI) untuk anak Tuli. Semua fitur berjalan di HP tanpa internet.</p>
   <ul>
-    <li><b>Foto tangan</b>: dataset “asl_letters” (Hugging Face), domain publik.</li>
+    <li><b>Foto tangan</b>: dataset “asl_letters” (Hugging Face), domain publik; huruf G, J, Z disesuaikan dengan Kamus SIBI.</li>
     <li><b>Suara</b>: suara neural Bahasa Indonesia “Gadis” (Microsoft), dibuat dengan edge-tts.</li>
     <li><b>Pendeteksi tangan</b>: MediaPipe (Google), lisensi Apache 2.0.</li>
     <li><b>Huruf</b>: Nunito, SIL Open Font License.</li>
   </ul>
-  <p class="kecil">Deskripsi bentuk tangan sebaiknya dicocokkan dengan guru SLB atau pedoman resmi SIBI.</p>
+  <p class="kecil">Acuan benar/salah bentuk tangan: Kamus SIBI resmi Kemendikdasmen (pkplk.kemendikdasmen.go.id/sibi).</p>
   <p class="kecil" id="versi"></p>
   <form method="dialog"><button class="btn utama lebar">Tutup</button></form>
 </dialog>

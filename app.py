@@ -1,4 +1,4 @@
-"""SIBI Translator: kamus dan media belajar huruf & contoh kata untuk anak Tuli.
+"""Sahabat Kata: kamus dan media belajar huruf & contoh kata untuk anak Tuli.
 
 Halaman utama (cepat, tanpa kamera / model AI):
 1. Belajar huruf : gambar tangan realistis A-Z, cara membentuk, tips, contoh kata
@@ -8,15 +8,16 @@ Halaman utama (cepat, tanpa kamera / model AI):
 5. Kamera & suara: fitur lanjutan (dimuat hanya saat dibuka)
 """
 
+import html
 import random
 import time
 
 import streamlit as st
 
-from sibi import content, kosakata, mulut, suara, ui
+from sibi import content, kosakata, kuis, mulut, suara, ui
 
 st.set_page_config(
-    page_title="Belajar Isyarat SIBI",
+    page_title="Sahabat Kata",
     page_icon=":material/sign_language:",
     layout="wide",
 )
@@ -77,12 +78,7 @@ def init_state():
     ss.setdefault("halaman", "belajar")
     ss.setdefault("huruf", "A")
     ss.setdefault("bisa", set())
-    ss.setdefault("quiz", None)
-    ss.setdefault("skor", 0)
-    ss.setdefault("soal", 0)
-    ss.setdefault("jawaban", None)
-    ss.setdefault("dirayakan", False)
-    ss.setdefault("skor_kuis", {})
+    ss.setdefault("kuis_sesi", None)
 
 
 def pilih(h: str):
@@ -212,239 +208,356 @@ def halaman_kamus():
             return
         st.caption(f"{len(kal)} kalimat sehari-hari. Buka untuk melihat isyarat tiap katanya.")
         for kalimat, emoji in kal:
-            with st.expander(f"{emoji} {kalimat}"):
+            with st.expander(f"{ui.teks_gambar(emoji)} {kalimat}".strip()):
                 for t in kalimat.rstrip(".?!").replace(",", "").split():
                     st.html(f'<b style="font-size:20px">{t}</b>{ui.spelling_strip(t, 52)}')
                 st.button("Dengarkan", key=f"dengar_kal_{kalimat}", on_click=bicara, args=(kalimat,),
                           icon=":material/volume_up:")
 
 
-# ---------------------------------------------------------------- kuis
-JENIS_KUIS = {"huruf": "🔤 Huruf", "kata": "🖼️ Kata", "kalimat": "💬 Kalimat"}
-_KATA_KECIL = {"DI", "KE", "DAN", "ITU", "INI", "DARI", "YA"}
+# ---------------------------------------------------------------- kuis (aturan di sibi/kuis.py)
+def _sesi():
+    return st.session_state.get("kuis_sesi")
 
 
-def _kata_kuis() -> list:
-    """Kata bergambar yang enak dieja di kuis: satu kata, 3-7 huruf."""
-    return [(k, e, kat) for k, e, kat in kosakata.semua_kata()
-            if k.isalpha() and 3 <= len(k) <= 7]
+def mulai_kuis(level_id: str, soal=None, latihan: bool = False):
+    st.session_state.kuis_sesi = {
+        "level": level_id, "soal": soal or kuis.buat_soal(level_id), "no": 0, "benar": 0,
+        "jawab": None, "ok": None, "riwayat": [], "beruntun": 0, "maks": 0,
+        "latihan": latihan, "hasil": None,
+    }
 
 
-def soal_baru():
-    punya = [h for h in HURUF if ui.has_shape(h)]
-    if len(punya) < 4:
-        st.session_state.quiz = None
+def ke_menu_kuis():
+    st.session_state.kuis_sesi = None
+
+
+def latih_salah():
+    s = _sesi()
+    salah = [dict(q, susun=[], isi=[]) for q, ok in s["riwayat"] if not ok]
+    random.shuffle(salah)
+    mulai_kuis(s["level"], salah, latihan=True)
+
+
+def jawab_kuis(nilai: str):
+    s = _sesi()
+    if s["jawab"] is not None:
         return
-    benar = random.choice(punya)
-    pilihan = random.sample([h for h in punya if h != benar], 3) + [benar]
-    random.shuffle(pilihan)
-    st.session_state.quiz = {"benar": benar, "pilihan": pilihan}
-    st.session_state.jawaban = None
-    st.session_state.dirayakan = False
-
-
-def soal_kata():
-    semua = _kata_kuis()
-    k, e, kat = random.choice(semua)
-    sekategori = [x for x in semua if x[2] == kat and x[0] != k]
-    lain = [x for x in semua if x[2] != kat]
-    pengecoh = random.sample(sekategori, min(2, len(sekategori)))
-    pengecoh += random.sample(lain, 3 - len(pengecoh))
-    pilihan = [(x[0], x[1]) for x in pengecoh] + [(k, e)]
-    random.shuffle(pilihan)
-    st.session_state.kuis_kata = {"benar": k, "emoji": e, "pilihan": pilihan, "jawab": None}
-
-
-def soal_kalimat():
-    kalimat, emoji = random.choice(content.KALIMAT)
-    kata = kalimat.rstrip(".?!").replace(",", "").split()
-    if random.random() < 0.5 and len(kata) >= 2:
-        calon = [i for i, t in enumerate(kata) if kosakata.kunci(t) not in _KATA_KECIL and len(t) >= 3]
-        i = random.choice(calon)
-        benar = kata[i].capitalize()
-        lain = [k for k, _e, _kat in _kata_kuis() if kosakata.kunci(k) != kosakata.kunci(benar)]
-        pilihan = random.sample(lain, 3) + [benar]
-        random.shuffle(pilihan)
-        st.session_state.kuis_kal = {"jenis": "lengkapi", "kalimat": kalimat, "emoji": emoji, "kata": kata,
-                                     "i": i, "benar": benar, "pilihan": pilihan, "jawab": None}
+    q = s["soal"][s["no"]]
+    s["jawab"] = nilai
+    s["ok"] = kuis.benar(q, nilai)
+    s["riwayat"].append((q, s["ok"]))
+    if s["ok"]:
+        s["benar"] += 1
+        s["beruntun"] += 1
+        s["maks"] = max(s["maks"], s["beruntun"])
     else:
-        acak = list(range(len(kata)))
-        while len(kata) > 1 and acak == sorted(acak):
-            random.shuffle(acak)
-        st.session_state.kuis_kal = {"jenis": "susun", "kalimat": kalimat, "emoji": emoji, "kata": kata,
-                                     "acak": acak, "susun": [], "jawab": None}
+        s["beruntun"] = 0
+    if q["jenis"] == "awal":
+        bicara(q["contoh"][0])
+    elif q["jenis"] in ("huruf", "tangan"):
+        bicara(q["benar"])
+    else:
+        bicara(q.get("kalimat") or q["benar"])
 
 
-def _catat(jenis: str, benar: bool):
-    skor = st.session_state.skor_kuis.setdefault(jenis, [0, 0])
-    skor[1] += 1
-    if benar:
-        skor[0] += 1
-
-
-def jawab(h: str):
-    qz = st.session_state.quiz
-    if qz and st.session_state.jawaban is None:
-        st.session_state.jawaban = h
-        st.session_state.soal += 1
-        if h == qz["benar"]:
-            st.session_state.skor += 1
-
-
-def jawab_kata(k: str):
-    qz = st.session_state.kuis_kata
-    if qz["jawab"] is None:
-        qz["jawab"] = k
-        _catat("kata", k == qz["benar"])
-        bicara(qz["benar"])
-
-
-def jawab_lengkapi(k: str):
-    qz = st.session_state.kuis_kal
-    if qz["jawab"] is None:
-        qz["jawab"] = k
-        _catat("kalimat", k == qz["benar"])
-        bicara(qz["kalimat"])
+def lanjut_kuis():
+    s = _sesi()
+    if s["no"] + 1 < len(s["soal"]):
+        s["no"] += 1
+        s["jawab"] = None
+        s["ok"] = None
+        return
+    skor = round(s["benar"] / len(s["soal"]) * 100)
+    info = {"skor": skor, "baru": [], "rekor": False, "berikut": None, "lulus": 0}
+    if not s["latihan"]:
+        info.update(kuis.catat(st.session_state.kuis_progres, s["level"], skor))
+    s["hasil"] = info
 
 
 def pilih_susun(i: int):
-    qz = st.session_state.kuis_kal
-    if qz["jawab"] is None and i not in qz["susun"]:
-        qz["susun"].append(i)
-        if len(qz["susun"]) == len(qz["kata"]):
-            dapat = " ".join(qz["kata"][j] for j in qz["susun"])
-            qz["jawab"] = dapat
-            _catat("kalimat", dapat == " ".join(qz["kata"]))
-            bicara(qz["kalimat"])
+    s = _sesi()
+    q = s["soal"][s["no"]]
+    if s["jawab"] is None and i not in q["susun"]:
+        q["susun"].append(i)
+        if len(q["susun"]) == len(q["kata"]):
+            jawab_kuis(" ".join(q["kata"][j] for j in q["susun"]))
 
 
 def ulang_susun():
-    qz = st.session_state.kuis_kal
-    if qz["jawab"] is None:
-        qz["susun"] = []
+    s = _sesi()
+    s["soal"][s["no"]]["susun"] = []
 
 
-def _rayakan(ok: bool, kunci: str):
-    if ok and st.session_state.get("dirayakan_" + kunci) != id(st.session_state.get(kunci)):
-        st.session_state["dirayakan_" + kunci] = id(st.session_state.get(kunci))
-        st.balloons()
+def pasang_keping(i: int):
+    s = _sesi()
+    q = s["soal"][s["no"]]
+    if s["jawab"] is None and i not in [k for k, _h in q["isi"]]:
+        q["isi"].append(next(k for k in q["kepingan"] if k[0] == i))
+        if len(q["isi"]) == len(q["huruf"]):
+            jawab_kuis("".join(h for _k, h in q["isi"]))
 
 
-def kuis_huruf():
-    if st.session_state.quiz is None:
-        soal_baru()
-    qz = st.session_state.quiz
-    if qz is None:
-        st.warning("Kuis butuh minimal 4 huruf yang gambar tangannya sudah ada.")
-        return
-
-    st.subheader("Huruf apa ini?")
-    if apk():
-        kiri, kanan = st.container(), st.container()
-    else:
-        kiri, kanan = st.columns([1.1, 1.4], gap="large", vertical_alignment="center")
-    with kiri:
-        st.html(ui.hand_svg(qz["benar"], 280 if apk() else 360))
-    with kanan:
-        st.metric("Skor", f"{st.session_state.skor} / {st.session_state.soal}", border=True)
-        per_baris = 2 if apk() else 4  # APK: pilihan 2x2 agar mudah ditekan
-        for i in range(0, 4, per_baris):
-            for col, h in zip(st.columns(per_baris), qz["pilihan"][i:i + per_baris]):
-                col.button(h, key=f"kuis_{h}", on_click=jawab, args=(h,), width="stretch",
-                           disabled=st.session_state.jawaban is not None)
-        j = st.session_state.jawaban
-        if j is not None:
-            if j == qz["benar"]:
-                st.success(f"Hebat! Ini huruf {qz['benar']}.", icon=":material/celebration:")
-                if not st.session_state.dirayakan:
-                    st.session_state.dirayakan = True
-                    st.balloons()
-            else:
-                st.error(f"Belum tepat. Jawabannya huruf {qz['benar']}. Ayo coba lagi!", icon=":material/refresh:")
-            st.button("Soal berikutnya", on_click=soal_baru, type="primary",
-                      icon=":material/arrow_forward:", width="stretch")
+def kosongkan_keping():
+    s = _sesi()
+    s["soal"][s["no"]]["isi"] = []
 
 
-def _skor(jenis: str):
-    b, s = st.session_state.skor_kuis.get(jenis, [0, 0])
-    st.metric("Skor", f"{b} / {s}", border=True)
+def _tombol_opsi(q, items, kolom: int = 2):
+    """items: [(label, nilai, html_di_atas_tombol_atau_None)]."""
+    s = _sesi()
+    for i in range(0, len(items), kolom):
+        for col, (label, nilai, atas) in zip(st.columns(kolom), items[i:i + kolom]):
+            with col:
+                if atas:
+                    st.html(f'<div style="text-align:center">{atas}</div>')
+                tanda = ""
+                if s["jawab"] is not None and nilai == q["benar"]:
+                    tanda = "✅ "
+                elif s["jawab"] is not None and nilai == s["jawab"]:
+                    tanda = "❌ "
+                st.button(tanda + label, key=f"opsi_{s['no']}_{i}_{nilai}", on_click=jawab_kuis, args=(nilai,),
+                          width="stretch", disabled=s["jawab"] is not None,
+                          type="primary" if s["jawab"] is not None and nilai == q["benar"] else "secondary")
 
 
-def _pilihan_kata(items, on_click, kunci, nonaktif, benar=None):
-    per_baris = 2
-    for i in range(0, len(items), per_baris):
-        for col, (label, nilai) in zip(st.columns(per_baris), items[i:i + per_baris]):
-            col.button(label, key=f"kk_{kunci}_{nilai}", on_click=on_click, args=(nilai,),
-                       width="stretch", disabled=nonaktif,
-                       type="primary" if benar is not None and nilai == benar else "secondary")
-
-
-def kuis_kata():
-    if st.session_state.get("kuis_kata") is None:
-        soal_kata()
-    qz = st.session_state.kuis_kata
-    st.subheader("Kata apa ini? Baca isyarat hurufnya!")
-    _skor("kata")
-    st.html(ui.spelling_strip(qz["benar"], 70 if apk() else 96, label=False))
-    _pilihan_kata([(f"{e} {k}", k) for k, e in qz["pilihan"]], jawab_kata, "kata",
-                  qz["jawab"] is not None, qz["benar"] if qz["jawab"] else None)
-    if qz["jawab"] is not None:
-        ok = qz["jawab"] == qz["benar"]
-        if ok:
-            st.success(f"Hebat! Ini kata {qz['emoji']} {qz['benar']}.", icon=":material/celebration:")
-        else:
-            st.error(f"Belum tepat. Jawabannya {qz['emoji']} {qz['benar']}. Ayo coba lagi!", icon=":material/refresh:")
-        _rayakan(ok, "kuis_kata")
-        st.button("Soal berikutnya", on_click=soal_kata, type="primary",
-                  icon=":material/arrow_forward:", width="stretch", key="lanjut_kata")
-
-
-def kuis_kalimat():
-    if st.session_state.get("kuis_kal") is None:
-        soal_kalimat()
-    qz = st.session_state.kuis_kal
-    _skor("kalimat")
-    if qz["jenis"] == "lengkapi":
+def _soal(q):
+    s = _sesi()
+    j = q["jenis"]
+    besar = 220 if apk() else 280
+    if j == "huruf":
+        st.subheader("Huruf apa ini?")
+        st.html(f'<div style="display:flex;justify-content:center">{ui.hand_svg(q["benar"], besar)}</div>')
+        _tombol_opsi(q, [(h, h, None) for h in q["pilihan"]], 4 if not apk() else 2)
+    elif j == "tangan":
+        st.subheader("Mana isyarat tangan huruf ini?")
+        st.html(f'<div class="sb-soal" style="font-size:96px;color:#4C6FFF">{q["benar"]}</div>')
+        _tombol_opsi(q, [(f"Pilih {'ABCD'[i]}", h, ui.hand_tile(h, 110, label=False))
+                         for i, h in enumerate(q["pilihan"])], 4 if not apk() else 2)
+    elif j == "awal":
+        st.subheader("Benda ini diawali huruf apa?")
+        kata, g = q["contoh"]
+        st.html(f'<div class="sb-soal">{ui.gambar(g, 150) if g.startswith("img:") else f"<span style=font-size:120px>{g}</span>"}</div>')
+        if s["jawab"] is not None:
+            st.html(f'<div class="sb-soal" style="font-size:40px">{_kata_bulat(kata, q["benar"])}</div>')
+        _tombol_opsi(q, [(h, h, None) for h in q["pilihan"]], 4 if not apk() else 2)
+    elif j == "isyarat":
+        st.subheader("Kata apa ini? Baca isyarat hurufnya.")
+        st.html(ui.spelling_strip(q["benar"], 70 if apk() else 90, label=False))
+        _tombol_opsi(q, [(f"{ui.teks_gambar(g)} {k}".strip(), k, ui.gambar(g, 64) if g.startswith("img:") else None)
+                         for k, g, _kat in q["pilihan"]])
+    elif j == "gambar":
+        st.subheader("Isyarat mana yang sesuai gambar ini?")
+        g = q["item"][1]
+        st.html(f'<div class="sb-soal">{ui.gambar(g, 150) if g.startswith("img:") else f"<span style=font-size:110px>{g}</span>"}</div>')
+        _tombol_opsi(q, [(f"Pilih {'ABCD'[i]}", k, ui.spelling_strip(k, 40, label=False))
+                         for i, (k, _g, _kat) in enumerate(q["pilihan"])], 1)
+    elif j == "baca":
+        st.subheader("Gambar mana yang sesuai kata ini?")
+        st.html(f'<div class="sb-soal" style="font-size:48px;letter-spacing:.06em">{html.escape(q["benar"].upper())}</div>')
+        _tombol_opsi(q, [(ui.teks_gambar(g) or f"Pilih {'ABCD'[i]}", k, ui.gambar(g, 96) if g.startswith("img:") else None)
+                         for i, (k, g, _kat) in enumerate(q["pilihan"])])
+    elif j == "seret":
+        st.subheader("Pilih gambar tangan SIBI sesuai gambar ini, huruf demi huruf!")
+        g = q["item"][1]
+        st.html(f'<div class="sb-soal">{ui.gambar(g, 140) if g.startswith("img:") else f"<span style=font-size:110px>{g}</span>"}</div>')
+        kotak = "".join(ui.hand_tile(h, 70, label=False) for _k, h in q["isi"])
+        kotak += "".join('<div style="width:70px;height:70px;border:3px dashed #AEB8E0;border-radius:16px"></div>'
+                         for _ in range(len(q["huruf"]) - len(q["isi"])))
+        st.html(f'<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">{kotak}</div>')
+        dipakai = {k for k, _h in q["isi"]}
+        cols = st.columns(min(len(q["kepingan"]), 4 if apk() else 7))
+        for n, (k, h) in enumerate(q["kepingan"]):
+            with cols[n % len(cols)]:
+                st.html(ui.hand_tile(h, 70, label=False))
+                st.button("Pasang", key=f"keping_{s['no']}_{k}", on_click=pasang_keping, args=(k,),
+                          disabled=s["jawab"] is not None or k in dipakai, width="stretch")
+        if q["isi"] and s["jawab"] is None:
+            st.button("Kosongkan", on_click=kosongkan_keping, icon=":material/undo:")
+    elif j == "lengkapi":
         st.subheader("Lengkapi kalimatnya!")
-        kata = [("<u>?</u>" if i == qz["i"] and qz["jawab"] is None else t) for i, t in enumerate(qz["kata"])]
-        st.html(f'<div class="sb-soal">{qz["emoji"]} {" ".join(kata)}</div>'
+        kata = [("<u>?</u>" if i == q["i"] and s["jawab"] is None else html.escape(t)) for i, t in enumerate(q["kata"])]
+        st.html(f'<div class="sb-soal">{ui.gambar(q["g"], 56)} {" ".join(kata)}</div>'
                 f'<p style="text-align:center;font-weight:700;color:#6B7499">Isyarat kata yang hilang:</p>'
-                f'{ui.spelling_strip(qz["benar"], 64 if apk() else 84, label=False)}')
-        _pilihan_kata([(k, k) for k in qz["pilihan"]], jawab_lengkapi, "lengkapi",
-                      qz["jawab"] is not None, qz["benar"] if qz["jawab"] else None)
-        ok = qz["jawab"] == qz["benar"]
+                f'{ui.spelling_strip(q["benar"], 64 if apk() else 84, label=False)}')
+        _tombol_opsi(q, [(k, k, None) for k in q["pilihan"]])
+    elif j == "cocok":
+        st.subheader("Kalimat mana yang sesuai gambar ini?")
+        g = q["g"]
+        st.html(f'<div class="sb-soal">{ui.gambar(g, 150) if g.startswith("img:") else f"<span style=font-size:110px>{g}</span>"}</div>')
+        _tombol_opsi(q, [(k, k, None) for k in q["pilihan"]], 1)
     else:
         st.subheader("Susun kalimatnya! Baca isyarat tiap kata, lalu tekan kata sesuai urutan.")
-        st.html(f'<div class="sb-soal">{qz["emoji"]}</div>'
-                + "".join(ui.spelling_strip(t, 40 if apk() else 52, label=False) for t in qz["kata"]))
-        tersusun = " ".join(qz["kata"][j] for j in qz["susun"])
-        st.html(f'<div class="sb-susun">{tersusun or "…"}</div>')
+        st.html(f'<div class="sb-soal">{ui.gambar(q["g"], 96)}</div>'
+                + "".join(ui.spelling_strip(t, 40 if apk() else 52, label=False) for t in q["kata"]))
+        tersusun = " ".join(q["kata"][i] for i in q["susun"])
+        st.html(f'<div class="sb-susun">{html.escape(tersusun) or "…"}</div>')
         with st.container(horizontal=True, gap="small"):
-            for j in qz["acak"]:
-                st.button(qz["kata"][j], key=f"kk_susun_{j}", on_click=pilih_susun, args=(j,),
-                          disabled=qz["jawab"] is not None or j in qz["susun"])
-        if qz["susun"] and qz["jawab"] is None:
+            for i in q["acak"]:
+                st.button(q["kata"][i], key=f"susun_{s['no']}_{i}", on_click=pilih_susun, args=(i,),
+                          disabled=s["jawab"] is not None or i in q["susun"])
+        if q["susun"] and s["jawab"] is None:
             st.button("Ulangi susunan", on_click=ulang_susun, icon=":material/undo:")
-        ok = qz["jawab"] == " ".join(qz["kata"])
-    if qz["jawab"] is not None:
-        if ok:
-            st.success(f"Hebat! {qz['kalimat']}", icon=":material/celebration:")
+
+
+def _jawaban_teks(q) -> str:
+    if q["jenis"] == "awal":
+        return f"huruf {q['benar']} ({q['contoh'][0]})"
+    if q["jenis"] in ("huruf", "tangan"):
+        return f"huruf {q['benar']}"
+    if q.get("item"):
+        return f"{ui.teks_gambar(q['item'][1])} {q['benar']}".strip()
+    return f"“{q['kalimat']}”"
+
+
+def _layar_soal():
+    s = _sesi()
+    L = kuis.LEVEL_ID[s["level"]]
+    q = s["soal"][s["no"]]
+    with st.container(horizontal=True, vertical_alignment="center"):
+        st.button("", icon=":material/close:", on_click=ke_menu_kuis, help="Keluar (sesi ini tidak dihitung)")
+        st.markdown(f"**{L['ikon']} {L['judul']}{' · latihan' if s['latihan'] else ''}**  \n"
+                    f"Soal {s['no'] + 1} / {len(s['soal'])} · Benar {s['benar']}")
+    st.progress(s["no"] / len(s["soal"]))
+    _soal(q)
+    if s["jawab"] is not None:
+        if s["ok"]:
+            st.success(f"Hebat! Jawabannya {_jawaban_teks(q)} 🎉", icon=":material/celebration:")
+            if s["beruntun"] >= 3:
+                st.markdown(f"### 🔥 {s['beruntun']} benar beruntun!")
         else:
-            st.error(f"Belum tepat. Kalimatnya: {qz['kalimat']} Ayo coba lagi!", icon=":material/refresh:")
-        _rayakan(ok, "kuis_kal")
-        st.button("Soal berikutnya", on_click=soal_kalimat, type="primary",
-                  icon=":material/arrow_forward:", width="stretch", key="lanjut_kal")
+            st.error(f"Belum tepat. Jawabannya {_jawaban_teks(q)}", icon=":material/refresh:")
+        terakhir = s["no"] + 1 == len(s["soal"])
+        st.button("Lihat skor 🏁" if terakhir else "Soal berikutnya", on_click=lanjut_kuis, type="primary",
+                  icon=None if terakhir else ":material/arrow_forward:", width="stretch", key=f"lanjut_{s['no']}")
+
+
+def _layar_hasil():
+    s = _sesi()
+    L = kuis.LEVEL_ID[s["level"]]
+    h = s["hasil"]
+    skor = h["skor"]
+    b = kuis.bintang(skor)
+    ikon, pesan = (("🏆", "Sempurna! Semua benar!") if skor == 100 else ("🏆", "Luar biasa!") if skor >= 90
+                   else ("🌟", "Hebat, kamu lulus!") if skor >= kuis.LULUS else ("👍", "Bagus! Sedikit lagi lulus.")
+                   if skor >= 50 else ("💪", "Ayo coba lagi, pasti bisa!"))
+    animasi = "rayakan" if skor >= 90 else "lompat" if skor >= kuis.LULUS else "angguk" if skor >= 50 else "goyang"
+    st.html(f"""<style>
+      @keyframes rayakan{{from{{transform:scale(1) rotate(-8deg)}}to{{transform:scale(1.18) rotate(8deg)}}}}
+      @keyframes lompat{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-28px)}}}}
+      @keyframes angguk{{0%,100%{{transform:rotate(0)}}50%{{transform:rotate(12deg)}}}}
+      @keyframes goyang{{0%,100%{{transform:translateX(0)}}25%{{transform:translateX(-10px)}}75%{{transform:translateX(10px)}}}}
+      @keyframes bintang{{from{{transform:scale(0) rotate(-90deg)}}to{{transform:scale(1) rotate(0)}}}}
+      .hs-ikon{{font-size:96px;display:inline-block;animation:{animasi} .8s ease-in-out infinite alternate}}
+      .hs-bintang span{{font-size:54px;color:#DADDE8;display:inline-block}}
+      .hs-bintang span.on{{color:#F5B301;animation:bintang .5s cubic-bezier(.3,1.6,.5,1) both}}
+    </style>
+    <div style="text-align:center">
+      <div class="hs-ikon">{ikon}</div><h2 style="margin:4px 0">{pesan}</h2>
+      {'<div style="font-weight:900;color:#8A5A00">🏅 Rekor baru!</div>' if h["rekor"] else ''}
+      <div><b style="font-size:72px;color:#4C6FFF">{skor}</b><span style="font-size:22px;color:#6B7499">/100</span></div>
+      <div class="hs-bintang">{''.join(f'<span class="{"on" if i < b else ""}" style="animation-delay:{.3 + i * .25}s">★</span>' for i in range(3))}</div>
+      <p style="font-weight:700">{s['benar']} dari {len(s['soal'])} soal benar · {L['judul']}{' (latihan)' if s['latihan'] else ''}
+      {f" · 🔥 {s['maks']} beruntun" if s['maks'] >= 3 else ''}</p></div>""")
+    if st.session_state.get("kuis_dirayakan") != id(h):
+        st.session_state.kuis_dirayakan = id(h)
+        if skor >= kuis.LULUS or h["baru"]:
+            st.balloons()
+    for baru in h["baru"]:
+        with st.container(border=True):
+            c1, c2 = st.columns([3, 1], vertical_alignment="center")
+            c1.markdown(f"### {baru['ikon']} NAIK LEVEL!\n**{baru['judul']}** sekarang terbuka")
+            c2.button("Main ▶", key=f"main_{baru['id']}", on_click=mulai_kuis, args=(baru["id"],), type="primary")
+    if h["berikut"]:
+        perlu = h["berikut"]["syarat"][1]
+        st.caption(f"🔒 {h['berikut']['judul']}: lulus {L['judul']} {h['lulus']}/{perlu}")
+        st.progress(min(1.0, h["lulus"] / perlu))
+    salah = [q for q, ok in s["riwayat"] if not ok]
+    if salah:
+        with st.expander(f"📝 Ayo pelajari lagi ({len(salah)} soal belum tepat)", expanded=len(salah) <= 5):
+            for n, q in enumerate(salah):
+                c1, c2 = st.columns([5, 1], vertical_alignment="center")
+                teks = _jawaban_teks(q)
+                kunci = q["benar"] if q["jenis"] not in ("susun", "cocok", "lengkapi") else None
+                c1.html(f"<b>{html.escape(teks)}</b>" + (ui.spelling_strip(kunci, 36, label=False) if kunci else ""))
+                c2.button("🔊", key=f"ulas_{n}", on_click=bicara, args=(q.get("kalimat") or (q["contoh"][0] if q["jenis"] == "awal" else q["benar"]),))
+        st.button("🎯 Latih soal yang salah", on_click=latih_salah, width="stretch")
+    else:
+        st.success("Tidak ada yang salah. Hebat sekali! 🎉")
+    st.button("↻ Main lagi (soal baru)", on_click=mulai_kuis, args=(s["level"],), type="primary", width="stretch")
+    st.button("Pilih level", on_click=ke_menu_kuis, width="stretch")
+
+
+def _menu_kuis():
+    p = st.session_state.kuis_progres
+    total = sum(kuis.bintang(p[L["id"]]["terbaik"]) for L in kuis.LEVEL)
+    buka = sum(kuis.terbuka(L, p) for L in kuis.LEVEL)
+    c1, c2 = st.columns(2)
+    c1.metric("Bintang", f"⭐ {total} / {len(kuis.LEVEL) * 3}", border=True)
+    c2.metric("Level terbuka", f"🔓 {buka} / {len(kuis.LEVEL)}", border=True)
+    st.caption(f"Selesaikan level untuk membuka level berikutnya. Lulus = skor {kuis.LULUS} ke atas.")
+    for n, L in enumerate(kuis.LEVEL, 1):
+        pr, terbuka = p[L["id"]], kuis.terbuka(L, p)
+        bt = kuis.bintang(pr["terbaik"])
+        with st.container(border=True):
+            c1, c2 = st.columns([4, 1], vertical_alignment="center")
+            if terbuka:
+                c1.markdown(f"**{n}. {L['ikon']} {L['judul']}** · {'★' * bt}{'☆' * (3 - bt)}  \n"
+                            f"{L['soal']} soal · {L['ket']}"
+                            + (f" · terbaik {pr['terbaik']}" if pr["main"] else ""))
+                c2.button("Main", key=f"lv_{L['id']}", on_click=mulai_kuis, args=(L["id"],), type="primary", width="stretch")
+            else:
+                lv, kali = L["syarat"]
+                c1.markdown(f"**{n}. 🔒 {L['judul']}**  \nLulus {kuis.LEVEL_ID[lv]['judul']} {kali}× "
+                            f"({min(p[lv]['lulus'], kali)}/{kali})")
+                c2.button("Terkunci", key=f"lv_{L['id']}", disabled=True, width="stretch")
 
 
 def halaman_kuis():
-    jenis = st.segmented_control("Jenis kuis", list(JENIS_KUIS), format_func=JENIS_KUIS.get,
-                                 default="huruf", required=True, label_visibility="collapsed",
-                                 key="jenis_kuis")
-    {"huruf": kuis_huruf, "kata": kuis_kata, "kalimat": kuis_kalimat}[jenis]()
+    st.session_state.setdefault("kuis_progres", kuis.progres_kosong())
+    s = _sesi()
+    if s is None:
+        _menu_kuis()
+    elif s["hasil"]:
+        _layar_hasil()
+    else:
+        _layar_soal()
+
+
+def _kata_bulat(kata: str, h: str) -> str:
+    """Tulisan kata dengan huruf `h` dibulatkan (fitur Eja)."""
+    return "".join(
+        f'<span style="display:inline-block;min-width:1.25em;border:5px solid #FF6B6B;'
+        f'border-radius:50%;color:#E03A3A;margin:0 .04em">{c}</span>' if c == h else html.escape(c)
+        for c in kata.upper()
+    )
 
 
 def halaman_eja():
-    teks = st.text_input("Ketik kata atau nama", value="APEL", max_chars=30,
+    """Eja per huruf: gambar benda, tulisan kata (huruf dibulatkan), isyarat, lalu gerak bibir."""
+    h = st.pills("Pilih huruf", HURUF, default="A", key="eja_huruf", label_visibility="collapsed") or "A"
+    kata, gambar = content.CONTOH_KATA.get(h, [(h, "🔤")])[0]
+    kartu = (
+        f'<div style="text-align:center"><div style="font-weight:800;color:#6B7499">Huruf '
+        f'<b style="color:#4C6FFF;font-size:22px">{h}</b></div>'
+        f'<div style="font-size:120px;line-height:1.1">{ui.gambar(gambar, 150)}</div>'
+        f'<div style="font-size:44px;font-weight:900;letter-spacing:.08em">{_kata_bulat(kata, h)}</div></div>'
+    )
+    if apk():
+        st.html(kartu)
+        st.html(ui.spelling_strip(kata, 64))
+        mulut.mulut_contoh(h, kata, key="mulut_contoh", size=240)
+    else:
+        kiri, kanan = st.columns([1.4, 1], gap="large", vertical_alignment="center")
+        with kiri:
+            st.html(kartu)
+            st.html(ui.spelling_strip(kata, 96))
+        with kanan:
+            st.caption(f"Gerak bibir: “{content.BUNYI[h]['ucap']}”, lalu “{kata.lower()}”")
+            mulut.mulut_contoh(h, kata, key="mulut_contoh", size=260)
+
+    st.subheader("Eja kata sendiri")
+    teks = st.text_input("Ketik kata atau nama", value="", max_chars=30,
                          icon=":material/edit:").upper().strip()
     kata_list = "".join(c for c in teks if c.isalpha() or c == " ").split()
     if not kata_list:
@@ -496,8 +609,8 @@ def layout_web():
     with st.container(key="web"):
         st.html(
             '<div class="sb-hero"><span class="sb-hand">🤟</span><div>'
-            "<h1>Belajar Isyarat SIBI</h1>"
-            "<p>Kenali bentuk tangan huruf A–Z dan kata-kata pertamamu</p></div></div>"
+            "<h1>Sahabat Kata</h1>"
+            "<p>Belajar isyarat SIBI: kenali bentuk tangan huruf A–Z dan kata-kata pertamamu</p></div></div>"
         )
         st.segmented_control(
             "Menu", list(HALAMAN), format_func=HALAMAN.get, default=st.session_state.halaman,
@@ -505,7 +618,7 @@ def layout_web():
             on_change=lambda: buka(st.session_state.halaman_web),
         )
         PAGES[st.session_state.halaman]()
-        st.caption("Deskripsi bentuk tangan sebaiknya dicocokkan dengan guru SLB atau pedoman resmi SIBI.")
+        st.caption("Acuan bentuk tangan: Kamus SIBI resmi Kemendikdasmen (pkplk.kemendikdasmen.go.id/sibi).")
         pilih_tampilan()
 
 
@@ -516,10 +629,10 @@ def layout_apk():
     with st.container(key="apk"):
         st.html(
             f'<div class="sb-appbar"><span class="sb-ic">🤟</span><div>'
-            f"<b>Isyarat SIBI</b><small>{judul}</small></div></div>"
+            f"<b>Sahabat Kata</b><small>{judul}</small></div></div>"
         )
         PAGES[halaman]()
-        st.caption("Deskripsi bentuk tangan sebaiknya dicocokkan dengan guru SLB atau pedoman resmi SIBI.")
+        st.caption("Acuan bentuk tangan: Kamus SIBI resmi Kemendikdasmen (pkplk.kemendikdasmen.go.id/sibi).")
         pilih_tampilan()
         with st.container(key="bottomnav"):
             for col, (kunci, ikon, label) in zip(st.columns(len(NAV_APK)), NAV_APK):

@@ -167,6 +167,14 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Ayo belajar bersama."
  },
+ "normal|Ayo belajar.": {
+  "file": "cache/ayo-belajar-normal-c1549c05.mp3",
+  "kecepatan": "normal",
+  "lama": 1345,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ayo belajar."
+ },
  "normal|Ayo gosok gigi.": {
   "file": "ayo-gosok-gigi-normal-2af97881.mp3",
   "kecepatan": "normal",
@@ -1062,6 +1070,14 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "Jagung"
+ },
+ "normal|Jaket": {
+  "file": "cache/jaket-normal-97ddba65.mp3",
+  "kecepatan": "normal",
+  "lama": 679,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Jaket"
  },
  "normal|Jalan": {
   "file": "jalan-normal-db71b562.mp3",
@@ -2446,6 +2462,14 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "Saya suka apel."
+ },
+ "normal|Saya takut.": {
+  "file": "cache/saya-takut-normal-89e4df25.mp3",
+  "kecepatan": "normal",
+  "lama": 1128,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Saya takut."
  },
  "normal|Sayang": {
   "file": "sayang-normal-6d35d0d9.mp3",

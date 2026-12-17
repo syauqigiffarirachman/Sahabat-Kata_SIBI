@@ -342,9 +342,22 @@ def spelling_strip(word: str, size: int = 96, label: bool = True) -> str:
     return f'<div class="sb-strip">{tiles}</div>'
 
 
+def gambar(g: str, px: int = 64) -> str:
+    """Gambar kata untuk HTML: emoji, atau "img:<nama>" -> static/gambar/<nama>.webp."""
+    if g.startswith("img:"):
+        return (f'<img src="app/static/gambar/{g[4:]}.webp" alt="" width="{px}" height="{px}" '
+                f'style="width:{px}px;height:{px}px;object-fit:contain;border-radius:12px;vertical-align:middle">')
+    return g
+
+
+def teks_gambar(g: str) -> str:
+    """Untuk label teks biasa (tombol, judul expander): emoji saja, gambar file dilewati."""
+    return "" if g.startswith("img:") else g
+
+
 def word_card(word: str, emoji: str) -> str:
     """Kartu kata: gambar, tulisan besar, lalu isyarat tiap huruf."""
-    return (f'<div class="sb-card"><div class="sb-emoji">{emoji}</div>'
+    return (f'<div class="sb-card"><div class="sb-emoji">{gambar(emoji, 84)}</div>'
             f'<div class="sb-word">{html.escape(word)}</div>{spelling_strip(word, 84)}</div>')
 
 
@@ -360,7 +373,7 @@ def all_words() -> list:
 def word_grid(items, tile: int = 56) -> str:
     """Banyak kartu kata dalam satu grid HTML (lebih cepat dari satu st.html per kartu)."""
     cards = "".join(
-        f'<div class="sb-card"><div class="sb-emoji">{e}</div>'
+        f'<div class="sb-card"><div class="sb-emoji">{gambar(e, 56)}</div>'
         f'<div class="sb-word">{html.escape(k)}</div>{spelling_strip(k, tile)}</div>'
         for k, e in items
     )
@@ -368,4 +381,4 @@ def word_grid(items, tile: int = 56) -> str:
 
 
 def sentence_card(kalimat: str, emoji: str) -> str:
-    return f'<div class="sb-kalimat"><span>{emoji}</span>{html.escape(kalimat)}</div>'
+    return f'<div class="sb-kalimat"><span>{gambar(emoji, 40)}</span>{html.escape(kalimat)}</div>'

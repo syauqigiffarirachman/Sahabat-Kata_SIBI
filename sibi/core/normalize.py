@@ -1,4 +1,4 @@
-"""Modul normalisasi koordinat landmark tangan untuk SIBI Translator.
+"""Modul normalisasi koordinat landmark tangan untuk Sahabat Kata.
 
 Menstandarkan translasi dan skala titik tangan agar invariant terhadap
 jarak tangan ke kamera serta posisi tangan di dalam frame video.

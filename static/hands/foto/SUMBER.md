@@ -9,5 +9,15 @@ Pengolahan: satu foto terbaik dipilih per huruf, dipotong di sekitar tangan mema
 anotasi kotak dataset, latar belakang dihapus (rembg, model isnet-general-use / u2net),
 lalu disimpan sebagai WebP transparan 512×512.
 
-Catatan: abjad jari SIBI memakai bentuk tangan abjad ASL. J dan Z adalah huruf
-bergerak, jadi fotonya hanya menunjukkan posisi awal; gerakannya dijelaskan di teks.
+## Penyesuaian dengan Kamus SIBI resmi
+
+Acuan benar/salah: Kamus SIBI Kemendikdasmen, https://pkplk.kemendikdasmen.go.id/sibi/kosakata
+(daftar isyarat abjad). Sebagian besar huruf ASL sama dengan SIBI, kecuali:
+
+- **G** — dibuat dari foto Q yang diputar 90° (di SIBI, Q = bentuk G menghadap ke bawah).
+- **J** — foto I + panah lengkung (di SIBI, J = bentuk I yang kelingkingnya diayun).
+- **Z** — foto Z (telunjuk tegak) + jejak huruf Z berpanah.
+- **T** — bentuk SIBI (ibu jari tegak, telunjuk menutup ujungnya) belum ada fotonya.
+  Pasang foto sendiri dengan `python tools/olah_foto.py foto_T.jpg T`.
+
+G, J, Z dibuat oleh `python tools/foto_sibi.py`; foto ASL aslinya ada di `asli/`.

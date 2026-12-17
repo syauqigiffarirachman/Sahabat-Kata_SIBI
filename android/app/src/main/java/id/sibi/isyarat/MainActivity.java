@@ -40,7 +40,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Isyarat SIBI: aplikasi web offline (assets/www) di dalam WebView.
+ * Sahabat Kata: aplikasi web offline (assets/www) di dalam WebView.
  *
  * - Semua file disajikan dari dalam APK lewat https://appassets.androidplatform.net/assets/
  *   (konteks aman, sehingga kamera/WebAssembly MediaPipe boleh dipakai), termasuk

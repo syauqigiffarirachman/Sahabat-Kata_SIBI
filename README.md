@@ -1,4 +1,4 @@
-# SIBI Translator 🤟
+# Sahabat Kata 🤟
 
 Aplikasi penerjemah Sistem Isyarat Bahasa Indonesia (SIBI) dua arah berbasis Computer Vision dan Machine Learning menggunakan Python, OpenCV, MediaPipe Tasks, dan Scikit-Learn. Aplikasi ini berjalan sepenuhnya *on-device* untuk menjamin privasi pengguna dan kecepatan inferensi maksimal.
 

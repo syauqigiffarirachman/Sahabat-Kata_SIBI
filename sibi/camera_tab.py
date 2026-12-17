@@ -1,4 +1,4 @@
-"""Tab Kamera, Suara, dan Status Model (fitur lanjutan SIBI Translator).
+"""Tab Kamera, Suara, dan Status Model (fitur lanjutan Sahabat Kata).
 
 Modul ini sengaja dipisah dan dimuat HANYA saat tab dibuka, sehingga
 OpenCV / MediaPipe / WebRTC (berat) tidak memperlambat kamus & belajar huruf.
@@ -10,7 +10,7 @@ import queue
 import streamlit as st
 import streamlit.components.v1 as components
 
-from sibi import content, kosakata
+from sibi import content, kosakata, ui
 
 
 @st.cache_resource
@@ -222,13 +222,13 @@ def _panel_hasil(mode: str):
         st.caption("Maksudnya kata ini? Tekan untuk memakai:")
         with st.container(horizontal=True, gap="small"):
             for kata, emoji in saran:
-                st.button(f"{emoji} {kata}", key=f"saran_kata_{kata}", on_click=_pakai_saran_kata, args=(kata,))
+                st.button(f"{ui.teks_gambar(emoji)} {kata}".strip(), key=f"saran_kata_{kata}", on_click=_pakai_saran_kata, args=(kata,))
 
     kalimat = kosakata.saran_kalimat(teks, n=3)
     if kalimat:
         st.caption("Kalimat yang mirip:")
         for kal, emoji in kalimat:
-            st.button(f"{emoji} {kal}", key=f"saran_kal_{kal}", on_click=_pakai_kalimat, args=(kal,),
+            st.button(f"{ui.teks_gambar(emoji)} {kal}".strip(), key=f"saran_kal_{kal}", on_click=_pakai_kalimat, args=(kal,),
                       width="stretch")
 
     b_spasi, b_hapus, b_reset = st.columns(3)
@@ -314,7 +314,7 @@ def render_audio():
         st.caption("Ubah tulisan hasil terjemahan menjadi suara berbahasa Indonesia.")
         tts_input = st.text_area(
             "Teks yang ingin disuarakan:",
-            value=st.session_state.translated_sentence if st.session_state.translated_sentence else "Halo, selamat datang di SIBI Translator",
+            value=st.session_state.translated_sentence if st.session_state.translated_sentence else "Halo, selamat datang di Sahabat Kata",
             height=120
         )
         if st.button("▶️ Putar Suara (Play Audio)", type="primary", width="stretch"):

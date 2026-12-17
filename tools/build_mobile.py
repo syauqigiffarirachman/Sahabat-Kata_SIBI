@@ -69,6 +69,14 @@ def main():
             raise SystemExit(f"Foto tangan {src} tidak ada.")
         salin(src, OUT / "foto" / f"{h}.webp")
 
+    # 4a. gambar situasi untuk kata tanpa emoji yang pas ("img:<nama>" di sibi/content.py)
+    for f in sorted((ROOT / "static" / "gambar").glob("*.webp")):
+        salin(f, OUT / "gambar" / f.name)
+
+    # 4b. foto gerak bibir (wajah manusia per bentuk mulut, dipakai sibi/mulut.js)
+    for f in sorted((ROOT / "static" / "bibir").glob("*.webp")):
+        salin(f, OUT / "bibir" / f.name)
+
     # 5. suara manusia (hanya yang bawaan, bukan cache)
     manifest = json.loads((ROOT / "sibi" / "data" / "suara.json").read_text(encoding="utf-8"))
     suara = {"normal": {}, "pelan": {}}
@@ -88,6 +96,7 @@ def main():
         "kataIsyarat": content.KATA_ISYARAT,
         "kosakata": [list(x) for x in kosakata.semua_kata()],
         "kategori": [list(x) for x in kosakata.kategori()],
+        "kataBantu": content.KATA_BANTU,
         "kalimat": [list(x) for x in content.KALIMAT],
         "kataKamera": content.KATA_KAMERA,
         "suara": suara,

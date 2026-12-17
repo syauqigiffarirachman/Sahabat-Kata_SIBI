@@ -1,4 +1,4 @@
-"""Gerak mulut + suara huruf: wajah animasi yang mengucapkan huruf / kata.
+"""Gerak bibir + suara huruf: foto wajah manusia yang mengucapkan huruf / kata.
 
 Membantu anak Tuli belajar membaca gerak bibir: tiap huruf A-Z diucapkan
 dengan nama hurufnya (a, be, ce, ...), bentuk mulut berganti per bunyi, dan
@@ -15,6 +15,9 @@ from sibi import content, suara
 _JS = (Path(__file__).resolve().parent / "mulut.js").read_text(encoding="utf-8")
 
 _CSS = (Path(__file__).resolve().parent / "mulut.css").read_text(encoding="utf-8")
+
+# Foto gerak bibir disajikan sebagai file statis Streamlit (static/bibir/<bentuk>.webp).
+_FOTO_DIR = "app/static/bibir/"
 
 _MULUT = st.components.v2.component(
     "sibi_mulut",
@@ -50,7 +53,7 @@ def mulut_huruf(h: str, *, key: str, size: int = 280, contoh: bool = True, auto:
     return _MULUT(
         key=key,
         data={"tracks": [_track_huruf(h)], "extras": extras, "size": size, "auto": auto,
-              "tombol": "Dengarkan"},
+              "tombol": "Dengarkan", "fotoDir": _FOTO_DIR},
     )
 
 
@@ -63,5 +66,16 @@ def mulut_eja(kata: str, *, key: str, size: int = 240):
     return _MULUT(
         key=key,
         data={"tracks": tracks, "extras": [], "size": size, "auto": False,
-              "tombol": "Eja", "akhirKata": len(huruf) > 1},
+              "tombol": "Eja", "akhirKata": len(huruf) > 1, "fotoDir": _FOTO_DIR},
+    )
+
+
+def mulut_contoh(h: str, kata: str, *, key: str, size: int = 260):
+    """Foto bibir yang mengucapkan nama huruf `h`, lalu kata contohnya (fitur Eja)."""
+    h = h.upper()
+    tracks = [_track_huruf(h), _track(kata, kata.lower(), False, kata)]
+    return _MULUT(
+        key=key,
+        data={"tracks": tracks, "extras": [], "size": size, "auto": False,
+              "tombol": "Eja", "akhirKata": True, "fotoDir": _FOTO_DIR},
     )

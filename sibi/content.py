@@ -1,6 +1,7 @@
 """Konten belajar SIBI: huruf, deskripsi bentuk tangan, dan contoh kata.
 
-Catatan: deskripsi bentuk tangan perlu diverifikasi oleh guru SLB / pedoman resmi SIBI.
+Acuan benar/salah bentuk tangan: Kamus SIBI resmi (https://pkplk.kemendikdasmen.go.id/sibi/).
+Huruf G, J, T, Z disesuaikan dengan kamus tersebut atas masukan guru SLB.
 """
 
 HURUF = {
@@ -10,10 +11,10 @@ HURUF = {
     'D': {"deskripsi": 'Tegakkan jari telunjuk ke atas lurus, pertemukan ujung ibu jari dengan ujung jari tengah membentuk lingkaran.', "tips": 'Hanya jari telunjuk yang berdiri lurus.'},
     'E': {"deskripsi": 'Tekuk keempat jari ke arah telapak dengan ujung kuku menempel pada bantalan telapak, ibu jari ditekuk di bawahnya.', "tips": 'Jari tampak seperti cakar melipat.'},
     'F': {"deskripsi": 'Pertemukan ujung jari telunjuk dengan ujung ibu jari membentuk lingkaran, tiga jari lainnya tegak lurus ke atas membuka.', "tips": 'Mirip tanda OK internasional.'},
-    'G': {"deskripsi": 'Arahkan jari telunjuk dan ibu jari mendatar horizontal ke samping sejajar, jari lainnya menekuk.', "tips": 'Kedua jari terentang sejajar seperti memegang objek kecil.'},
+    'G': {"deskripsi": 'Rentangkan jari telunjuk dan ibu jari lurus mendatar ke samping, sejajar dengan sedikit celah di antaranya. Jari lainnya menekuk.', "tips": 'Seperti menunjukkan benda yang tipis atau kecil.'},
     'H': {"deskripsi": 'Arahkan jari telunjuk dan jari tengah mendatar horizontal ke samping, ibu jari menahan jari manis dan kelingking.', "tips": 'Dua jari mendatar ke samping.'},
     'I': {"deskripsi": 'Tegakkan jari kelingking lurus ke atas, kepalkan keempat jari lainnya dengan ibu jari menindih telunjuk.', "tips": 'Hanya kelingking yang tegak.'},
-    'J': {"deskripsi": "Mulai dari posisi huruf 'I' (kelingking tegak), lalu gerakkan pergelangan tangan membentuk lengkungan huruf 'J'.", "tips": 'Merupakan gerakan dinamis mengaitkan kelingking.'},
+    'J': {"deskripsi": "Bentuk huruf 'I' (kelingking tegak, jari lain mengepal), lalu ayunkan kelingking melengkung ke samping seperti arah panah.", "tips": "Huruf bergerak: mulai dari 'I', lalu ayun melengkung."},
     'K': {"deskripsi": 'Tegakkan jari telunjuk dan jari tengah ke atas membuka huruf V, selipkan ujung ibu jari di antara pangkal keduanya.', "tips": "Mirip tanda 'Victory' dengan ibu jari di sela jari."},
     'L': {"deskripsi": 'Buka ibu jari dan jari telunjuk membentuk sudut siku-siku 90 derajat (huruf L), lipat jari lainnya.', "tips": 'Bentuk sudut L yang jelas tegak lurus.'},
     'M': {"deskripsi": 'Selipkan ibu jari di bawah tiga jari pertama (telunjuk, tengah, manis) yang melipat ke bawah.', "tips": 'Ibu jari muncul di antara jari manis dan kelingking.'},
@@ -23,13 +24,13 @@ HURUF = {
     'Q': {"deskripsi": "Bentuk huruf 'G' namun arahkan ujung jari telunjuk dan ibu jari ke bawah diagonal.", "tips": 'Posisi G yang mengarah ke lantai.'},
     'R': {"deskripsi": 'Silangkan jari tengah di belakang jari telunjuk yang keduanya berdiri tegak lurus.', "tips": "Posisi jari menyilang seperti gesture 'fingers crossed'."},
     'S': {"deskripsi": 'Kepalkan seluruh jari dengan ibu jari melintang di depan jari-jari lainnya.', "tips": 'Ibu jari berada di depan telunjuk, tengah, dan manis.'},
-    'T': {"deskripsi": 'Selipkan ibu jari di bawah jari telunjuk yang melipat, di antara telunjuk dan jari tengah.', "tips": 'Ibu jari mencuat di antara telunjuk dan tengah.'},
+    'T': {"deskripsi": 'Hadapkan telapak ke samping. Tegakkan ibu jari, lalu tekuk jari telunjuk sehingga ujungnya menutup ujung ibu jari. Jari lainnya rapat di belakang.', "tips": "Ibu jari menjadi tiang huruf 'T', telunjuk menjadi garis atasnya."},
     'U': {"deskripsi": 'Tegakkan jari telunjuk dan jari tengah lurus ke atas rapat tanpa celah, lipat jari lainnya.', "tips": 'Dua jari tegak merapat rapat.'},
     'V': {"deskripsi": 'Tegakkan jari telunjuk dan jari tengah lurus ke atas membuka membentuk huruf V.', "tips": 'Kedua jari terbuka lebar membentuk huruf V.'},
     'W': {"deskripsi": "Tegakkan jari telunjuk, jari tengah, dan jari manis lurus ke atas membuka huruf 'W'.", "tips": 'Tiga jari tegak seperti garpu.'},
     'X': {"deskripsi": 'Tegakkan jari telunjuk lalu tekuk ruas atasnya membentuk pengait/kait.', "tips": 'Jari telunjuk melengkung seperti kait pancing.'},
     'Y': {"deskripsi": 'Rentangkan ibu jari dan kelingking lebar ke samping, kepalkan tiga jari tengah.', "tips": "Gesture 'Hang Loose' / telepon."},
-    'Z': {"deskripsi": "Gunakan jari telunjuk yang tegak untuk menggambar pola huruf 'Z' di udara.", "tips": 'Gerakan dinamis zig-zag di udara.'},
+    'Z': {"deskripsi": "Tegakkan jari telunjuk, jari lain mengepal dengan ibu jari menahan jari tengah. Gerakkan telunjuk menggambar huruf 'Z' di udara.", "tips": 'Huruf bergerak: ke kanan, serong ke kiri bawah, lalu ke kanan lagi.'},
 }
 
 # Cara mengucapkan nama huruf (ejaan Bahasa Indonesia) dan gerak mulutnya.
@@ -65,14 +66,15 @@ BUNYI = {
     'Z': {"ucap": "zet", "mulut": 'Gigi hampir rapat mendesis, buka menjadi “é”, lalu ujung lidah menempel di gigi atas (t).'},
 }
 
-# Contoh kata per huruf: (kata, emoji)
+# Contoh kata per huruf: (kata, gambar). Gambar = emoji, atau "img:<nama>" untuk gambar
+# situasi di static/gambar/<nama>.webp bila tidak ada emoji yang pas.
 CONTOH_KATA = {
-    'A': [('Apel', '🍎'), ('Ayam', '🐔')],
-    'B': [('Bola', '⚽'), ('Buku', '📚')],
+    'A': [('Ayam', '🐔'), ('Apel', '🍎')],
+    'B': [('Bola', '⚽'), ('Buku', '📕')],
     'C': [('Cicak', '🦎'), ('Cokelat', '🍫')],
     'D': [('Domba', '🐑'), ('Daun', '🍃')],
-    'E': [('Ember', '🪣'), ('Elang', '🦅')],
-    'F': [('Foto', '📷'), ('Film', '🎬')],
+    'E': [('Ember', 'img:ember'), ('Elang', '🦅')],
+    'F': [('Foto', '📷'), ('Flamingo', '🦩')],
     'G': [('Gajah', '🐘'), ('Gitar', '🎸')],
     'H': [('Hujan', '🌧️'), ('Harimau', '🐯')],
     'I': [('Ikan', '🐟'), ('Ibu', '👩')],
@@ -88,9 +90,9 @@ CONTOH_KATA = {
     'S': [('Sapi', '🐄'), ('Sepatu', '👟')],
     'T': [('Topi', '👒'), ('Tas', '🎒')],
     'U': [('Ular', '🐍'), ('Udang', '🦐')],
-    'V': [('Vas', '🏺'), ('Vitamin', '💊')],
+    'V': [('Vas', '🏺'), ('Voli', '🏐')],
     'W': [('Wortel', '🥕'), ('Wajan', '🍳')],
-    'X': [('Xilofon', '🎹')],
+    'X': [('Xilofon', 'img:xilofon')],
     'Y': [('Yoyo', '🪀')],
     'Z': [('Zebra', '🦓')],
 }
@@ -138,153 +140,148 @@ KATA_ISYARAT = {
     'PIPIS': {"deskripsi": 'Bentuk huruf T lalu goyangkan ke kiri-kanan (isyarat toilet).', "tips": 'Penting dipakai anak untuk minta izin ke kamar mandi.'},
 }
 
-# Kosakata sehari-hari anak per kategori: nama kategori -> (ikon, [(kata, emoji), ...]).
+# Kosakata keseharian siswa per kategori: nama kategori -> (ikon, [(kata, gambar), ...]).
+# Dipersempit ke materi sehari-hari (masukan guru SLB): hewan, alat tulis, perasaan, bagian
+# tubuh, dll. Gambar harus menggambarkan makna/situasi kata: emoji yang pas, atau "img:<nama>"
+# (static/gambar/<nama>.webp) bila tidak ada emoji yang cocok.
 # Dipakai di kamus, kuis kata, dan saran kata saat mengeja di kamera.
-# Kata di CONTOH_KATA (Apel, Bola, ...) tidak diulang di sini; sibi/kosakata.py menggabungkannya.
+# Kata di CONTOH_KATA (Apel, Bola, ...) tidak diulang di sini; sibi/kosakata.py menggabungkannya
+# sesuai KATEGORI_CONTOH.
+KATA_BANTU = "Kata bantu"
+
 KATEGORI = {
     "Sapaan": ("👋", [
-        ("Halo", "👋"), ("Selamat pagi", "🌅"), ("Selamat siang", "🌞"), ("Selamat sore", "🌇"),
-        ("Selamat malam", "🌙"), ("Terima kasih", "🙏"), ("Sama-sama", "🤝"), ("Maaf", "🙇"),
-        ("Tolong", "🆘"), ("Permisi", "🙋"), ("Dadah", "🖐️"), ("Apa kabar", "😊"),
+        ("Halo", "👋"), ("Selamat pagi", "🌅"), ("Selamat siang", "🌞"), ("Selamat malam", "🌙"),
+        ("Terima kasih", "🙏"), ("Sama-sama", "🤝"), ("Maaf", "🙇"), ("Tolong", "🆘"), ("Dadah", "👋"),
     ]),
-    "Keluarga & orang": ("👨‍👩‍👧", [
-        ("Ayah", "👨"), ("Kakak", "🧒"), ("Adik", "👶"), ("Kakek", "👴"),
-        ("Nenek", "👵"), ("Paman", "🧔"), ("Bibi", "👩‍🦱"), ("Bayi", "🍼"), ("Teman", "🧑‍🤝‍🧑"),
-        ("Guru", "🧑‍🏫"), ("Dokter", "🧑‍⚕️"), ("Saya", "🙋"), ("Kamu", "👉"), ("Dia", "🧍"),
-        ("Kita", "👫"), ("Keluarga", "👨‍👩‍👧‍👦"), ("Nama", "🏷️"),
+    "Keluarga": ("👨‍👩‍👧", [
+        ("Ayah", "👨"), ("Kakak", "👧"), ("Adik", "👶"), ("Kakek", "👴"), ("Nenek", "👵"),
+        ("Teman", "🧑‍🤝‍🧑"), ("Guru", "🧑‍🏫"), ("Keluarga", "👨‍👩‍👧‍👦"),
     ]),
-    "Kegiatan": ("🏃", [
-        ("Makan", "🍽️"), ("Minum", "🥤"), ("Tidur", "😴"), ("Bangun", "⏰"), ("Mandi", "🛁"),
-        ("Main", "🧸"), ("Belajar", "📖"), ("Baca", "📚"), ("Tulis", "✍️"), ("Gambar", "🎨"),
-        ("Mewarnai", "🖍️"), ("Lari", "🏃"), ("Jalan", "🚶"), ("Duduk", "🪑"), ("Berdiri", "🧍"),
-        ("Lompat", "🤸"), ("Berenang", "🏊"), ("Menari", "💃"), ("Masak", "🍳"), ("Pergi", "🚪"),
-        ("Pulang", "🏡"), ("Datang", "🙌"), ("Lihat", "👀"), ("Tunggu", "⏳"), ("Bantu", "🤝"),
-        ("Berdoa", "🤲"), ("Pipis", "🚽"), ("Gosok gigi", "🪥"), ("Cuci tangan", "🧼"),
-        ("Pinjam", "🔄"), ("Beli", "🛒"), ("Peluk", "🤗"),
+    "Perasaan": ("😊", [
+        ("Senang", "😄"), ("Sedih", "😢"), ("Marah", "😠"), ("Takut", "😨"), ("Kaget", "😲"),
+        ("Malu", "😳"), ("Sakit", "🤒"), ("Capek", "😩"), ("Ngantuk", "🥱"), ("Sayang", "🥰"),
+        ("Lapar", "img:lapar"), ("Haus", "img:haus"), ("Kenyang", "img:kenyang"),
     ]),
-    "Perasaan & keadaan": ("😊", [
-        ("Senang", "😊"), ("Sedih", "😢"), ("Marah", "😠"), ("Takut", "😨"), ("Kaget", "😲"),
-        ("Malu", "😳"), ("Sakit", "🤒"), ("Lapar", "😋"), ("Haus", "🥵"), ("Kenyang", "😌"),
-        ("Capek", "😩"), ("Ngantuk", "🥱"), ("Suka", "❤️"), ("Sayang", "🥰"), ("Bagus", "👍"),
-        ("Baik", "😇"), ("Lucu", "😆"), ("Panas", "🔥"), ("Dingin", "🥶"), ("Besar", "🐋"),
-        ("Kecil", "🐜"), ("Bersih", "✨"), ("Kotor", "🫧"), ("Cantik", "🌸"), ("Pintar", "🧠"),
-    ]),
-    "Makanan & minuman": ("🍚", [
-        ("Susu", "🥛"), ("Air", "💧"), ("Teh", "🍵"), ("Jus", "🧃"), ("Telur", "🥚"),
-        ("Mi", "🍜"), ("Bubur", "🥣"), ("Sate", "🍢"), ("Kue", "🍰"), ("Biskuit", "🍪"),
-        ("Permen", "🍬"), ("Es krim", "🍦"), ("Sayur", "🥦"), ("Buah", "🍐"), ("Mangga", "🥭"),
-        ("Anggur", "🍇"), ("Semangka", "🍉"), ("Stroberi", "🍓"), ("Jagung", "🌽"), ("Kentang", "🥔"),
-        ("Tomat", "🍅"), ("Ayam goreng", "🍗"), ("Nasi goreng", "🍛"), ("Pizza", "🍕"),
-    ]),
-    "Tubuh": ("🙆", [
-        ("Kepala", "🙆"), ("Rambut", "💇"), ("Telinga", "👂"), ("Hidung", "👃"), ("Mulut", "👄"),
-        ("Gigi", "🦷"), ("Lidah", "👅"), ("Tangan", "✋"), ("Jari", "☝️"), ("Kaki", "🦶"),
-        ("Perut", "🫄"), ("Wajah", "🙂"), ("Otot", "💪"),
-    ]),
-    "Sekolah": ("🏫", [
-        ("Sekolah", "🏫"), ("Kelas", "🧑‍🎓"), ("Pensil", "✏️"), ("Pulpen", "🖊️"), ("Penghapus", "🧽"),
-        ("Penggaris", "📏"), ("Krayon", "🖍️"), ("Gunting", "✂️"), ("Kertas", "📄"), ("Meja", "🪵"),
-        ("Kursi", "🪑"), ("Papan tulis", "🧑‍🏫"), ("Huruf", "🔤"), ("Angka", "🔢"), ("Lem", "🧴"),
-    ]),
-    "Rumah & benda": ("🏠", [
-        ("Kamar", "🛏️"), ("Kamar mandi", "🚿"), ("Dapur", "🍳"), ("Pintu", "🚪"), ("Jendela", "🪟"),
-        ("Kasur", "🛌"), ("Bantal", "🛏️"), ("Selimut", "🧣"), ("Televisi", "📺"), ("Telepon", "📱"),
-        ("Sendok", "🥄"), ("Piring", "🍽️"), ("Gelas", "🥛"), ("Mainan", "🧸"), ("Boneka", "🪆"),
-        ("Sepeda", "🚲"), ("Baju", "👕"), ("Celana", "👖"), ("Kaus kaki", "🧦"), ("Handuk", "🧖"),
-        ("Sabun", "🧼"), ("Sikat gigi", "🪥"), ("Kunci", "🔑"), ("Uang", "💰"), ("Kacamata", "👓"),
+    "Bagian tubuh": ("🙋", [
+        ("Kepala", "img:kepala"), ("Rambut", "img:rambut"), ("Wajah", "img:wajah"), ("Telinga", "👂"),
+        ("Hidung", "👃"), ("Mulut", "👄"), ("Gigi", "🦷"), ("Lidah", "👅"), ("Tangan", "✋"),
+        ("Jari", "☝️"), ("Kaki", "🦶"), ("Perut", "img:perut"),
     ]),
     "Hewan": ("🐾", [
         ("Anjing", "🐶"), ("Bebek", "🦆"), ("Burung", "🐦"), ("Kelinci", "🐰"), ("Kambing", "🐐"),
-        ("Monyet", "🐒"), ("Kupu-kupu", "🦋"), ("Semut", "🐜"), ("Kura-kura", "🐢"), ("Singa", "🦁"),
-        ("Katak", "🐸"), ("Beruang", "🐻"), ("Tikus", "🐭"), ("Lebah", "🐝"), ("Jerapah", "🦒"),
-        ("Buaya", "🐊"), ("Lumba-lumba", "🐬"), ("Kepiting", "🦀"), ("Ayam jago", "🐓"),
+        ("Monyet", "🐒"), ("Kupu-kupu", "🦋"), ("Semut", "🐜"), ("Kura-kura", "🐢"), ("Katak", "🐸"),
+        ("Singa", "🦁"),
     ]),
-    "Alam & tempat": ("🌳", [
-        ("Matahari", "☀️"), ("Bulan", "🌙"), ("Bintang", "⭐"), ("Awan", "☁️"), ("Pelangi", "🌈"),
-        ("Angin", "🌬️"), ("Pohon", "🌳"), ("Bunga", "🌸"), ("Batu", "🪨"), ("Laut", "🌊"),
-        ("Pantai", "🏖️"), ("Gunung", "⛰️"), ("Sungai", "🏞️"), ("Taman", "🌷"), ("Pasar", "🏪"),
-        ("Masjid", "🕌"), ("Gereja", "⛪"), ("Rumah sakit", "🏥"), ("Kebun", "🌱"), ("Kota", "🏙️"),
+    "Alat tulis & sekolah": ("✏️", [
+        ("Sekolah", "🏫"), ("Pensil", "✏️"), ("Pulpen", "🖊️"), ("Penghapus", "img:penghapus"),
+        ("Penggaris", "📏"), ("Krayon", "🖍️"), ("Gunting", "✂️"), ("Kertas", "📄"), ("Lem", "img:lem"),
+        ("Meja", "img:meja"), ("Kursi", "🪑"), ("Papan tulis", "img:papan_tulis"),
+    ]),
+    "Makanan & minuman": ("🍚", [
+        ("Susu", "🥛"), ("Air", "💧"), ("Teh", "🍵"), ("Jus", "🧃"), ("Telur", "🥚"), ("Mi", "🍜"),
+        ("Kue", "🍰"), ("Biskuit", "🍪"), ("Permen", "🍬"), ("Es krim", "🍦"), ("Ayam goreng", "🍗"),
+    ]),
+    "Buah & sayur": ("🍎", [
+        ("Mangga", "🥭"), ("Anggur", "🍇"), ("Semangka", "🍉"), ("Stroberi", "🍓"), ("Jagung", "🌽"),
+        ("Tomat", "🍅"), ("Kentang", "🥔"),
+    ]),
+    "Pakaian": ("👕", [
+        ("Baju", "👕"), ("Celana", "👖"), ("Kaus kaki", "🧦"), ("Jaket", "🧥"), ("Sandal", "img:sandal"),
+        ("Kacamata", "👓"),
+    ]),
+    "Benda di rumah": ("🏠", [
+        ("Kasur", "🛏️"), ("Bantal", "img:bantal"), ("Pintu", "🚪"), ("Jendela", "img:jendela"),
+        ("Televisi", "📺"), ("Sendok", "🥄"), ("Piring", "🍽️"), ("Gelas", "img:gelas"), ("Sabun", "🧼"),
+        ("Sikat gigi", "img:sikat_gigi"), ("Handuk", "img:handuk"), ("Kunci", "🔑"),
+    ]),
+    "Mainan": ("🧸", [
+        ("Boneka", "🧸"), ("Balon", "🎈"),
+    ]),
+    "Kegiatan": ("🏃", [
+        ("Makan", "img:makan"), ("Minum", "img:minum"), ("Tidur", "😴"), ("Mandi", "🛁"),
+        ("Main", "img:main"), ("Belajar", "img:belajar"), ("Baca", "📖"), ("Tulis", "✍️"), ("Gambar", "🎨"),
+        ("Lari", "🏃"), ("Jalan", "🚶"), ("Duduk", "img:duduk"), ("Berdiri", "🧍"), ("Berenang", "🏊"),
+        ("Menari", "💃"), ("Berdoa", "🤲"), ("Pipis", "🚽"), ("Gosok gigi", "img:gosok_gigi"),
+        ("Cuci tangan", "🧼"), ("Pergi", "🚸"), ("Pulang", "🏡"),
     ]),
     "Kendaraan": ("🚗", [
-        ("Motor", "🏍️"), ("Bus", "🚌"), ("Kereta", "🚆"), ("Pesawat", "✈️"), ("Kapal", "🚢"),
-        ("Truk", "🚚"), ("Becak", "🛺"), ("Ambulans", "🚑"), ("Helikopter", "🚁"),
+        ("Sepeda", "🚲"), ("Motor", "🏍️"), ("Bus", "🚌"), ("Kereta", "🚆"), ("Pesawat", "✈️"),
+        ("Kapal", "🚢"), ("Truk", "🚚"), ("Ambulans", "🚑"),
+    ]),
+    "Alam": ("🌳", [
+        ("Matahari", "☀️"), ("Bulan", "🌙"), ("Bintang", "⭐"), ("Awan", "☁️"), ("Pelangi", "🌈"),
+        ("Pohon", "🌳"), ("Bunga", "🌸"),
     ]),
     "Warna": ("🎨", [
         ("Merah", "🔴"), ("Kuning", "🟡"), ("Hijau", "🟢"), ("Biru", "🔵"), ("Oranye", "🟠"),
-        ("Ungu", "🟣"), ("Hitam", "⚫"), ("Putih", "⚪"), ("Merah muda", "🩷"), ("Abu-abu", "🩶"),
+        ("Ungu", "🟣"), ("Hitam", "⚫"), ("Putih", "⚪"), ("Cokelat muda", "🟤"),
     ]),
     "Angka": ("🔢", [
         ("Satu", "1️⃣"), ("Dua", "2️⃣"), ("Tiga", "3️⃣"), ("Empat", "4️⃣"), ("Lima", "5️⃣"),
         ("Enam", "6️⃣"), ("Tujuh", "7️⃣"), ("Delapan", "8️⃣"), ("Sembilan", "9️⃣"), ("Sepuluh", "🔟"),
     ]),
-    "Waktu": ("🕒", [
-        ("Pagi", "🌅"), ("Siang", "🌞"), ("Sore", "🌇"), ("Malam", "🌃"), ("Hari ini", "📅"),
-        ("Besok", "⏭️"), ("Kemarin", "⏮️"), ("Sekarang", "⏱️"), ("Nanti", "🕰️"), ("Minggu", "🗓️"),
-    ]),
-    "Kata penting": ("💬", [
-        ("Ya", "✅"), ("Tidak", "🙅"), ("Mau", "🙋‍♀️"), ("Bisa", "💪"), ("Boleh", "👌"),
-        ("Sudah", "✔️"), ("Belum", "⌛"), ("Sedang", "🔄"), ("Ayo", "🙌"), ("Mari", "🫱"),
-        ("Ini", "👇"), ("Itu", "👆"), ("Di", "📍"), ("Ke", "➡️"), ("Dari", "⬅️"),
-        ("Dan", "➕"), ("Dengan", "🤝"), ("Punya", "🎁"), ("Sekali", "💯"), ("Bersama", "👭"),
-        ("Lagi", "🔁"), ("Apa", "❓"), ("Siapa", "🕵️"), ("Mana", "🗺️"), ("Kapan", "📆"),
-        ("Kenapa", "🤔"), ("Berapa", "🧮"), ("Terlambat", "🐢"),
+    # Kata bantu untuk menyusun kalimat. Tampil di kamus, tetapi tidak dipakai sebagai
+    # soal kuis kata bergambar (maknanya abstrak).
+    KATA_BANTU: ("💬", [
+        ("Saya", "🙋"), ("Kamu", "👉"), ("Mau", "🙋‍♀️"), ("Sudah", "✅"), ("Ini", "👇"), ("Itu", "👆"),
+        ("Ke", "➡️"), ("Ayo", "🙌"), ("Sedang", "⏳"), ("Suka", "❤️"), ("Lucu", "😆"),
+        ("Siapa", "❓"), ("Nama", "🏷️"), ("Bisa", "💪"),
     ]),
 }
 
 # Kategori untuk contoh kata per huruf (CONTOH_KATA) agar ikut tampil di kamus per kategori.
 KATEGORI_CONTOH = {
-    "Hewan": ["Ayam", "Cicak", "Domba", "Elang", "Gajah", "Harimau", "Ikan", "Kucing", "Kuda",
-              "Sapi", "Ular", "Udang", "Zebra"],
-    "Makanan & minuman": ["Apel", "Cokelat", "Jeruk", "Nanas", "Nasi", "Pisang", "Roti", "Wortel"],
-    "Keluarga & orang": ["Ibu"],
-    "Tubuh": ["Mata"],
-    "Sekolah": ["Buku", "Tas"],
+    "Hewan": ["Ayam", "Cicak", "Domba", "Elang", "Flamingo", "Gajah", "Harimau", "Ikan", "Kucing",
+              "Kuda", "Sapi", "Ular", "Udang", "Zebra"],
+    "Makanan & minuman": ["Cokelat", "Nasi", "Roti"],
+    "Buah & sayur": ["Apel", "Jeruk", "Nanas", "Pisang", "Wortel"],
+    "Keluarga": ["Ibu"],
+    "Bagian tubuh": ["Mata"],
+    "Alat tulis & sekolah": ["Buku", "Tas"],
+    "Pakaian": ["Sepatu", "Topi"],
+    "Benda di rumah": ["Ember", "Foto", "Jam", "Lampu", "Obat", "Payung", "Quran", "Rumah", "Vas",
+                       "Wajan"],
+    "Mainan": ["Bola", "Gitar", "Layang-layang", "Voli", "Xilofon", "Yoyo"],
     "Kendaraan": ["Mobil"],
-    "Alam & tempat": ["Daun", "Hujan", "Ombak"],
+    "Alam": ["Daun", "Hujan", "Ombak"],
 }
 
-# Kalimat sehari-hari anak: (kalimat, emoji). Dipakai di kamus, kuis kalimat, dan
-# saran kalimat di kamera. Semua katanya ada di kosakata (dicek di tests/test_content.py).
+# Kalimat sehari-hari siswa: (kalimat, gambar). Dipakai di kamus, kuis kalimat, dan saran
+# kalimat di kamera. Semua katanya ada di kamus (dicek di tests/test_content.py), jadi kuis
+# kalimat hanya memakai kata yang sudah dipelajari.
 KALIMAT = [
     ("Selamat pagi, Ibu.", "🌅"),
     ("Selamat malam, Ayah.", "🌙"),
-    ("Halo, apa kabar?", "👋"),
-    ("Siapa nama kamu?", "🏷️"),
+    ("Halo, teman.", "👋"),
     ("Terima kasih, Guru.", "🙏"),
-    ("Maaf, saya terlambat.", "🙇"),
-    ("Saya mau makan.", "🍽️"),
-    ("Saya mau minum air.", "💧"),
-    ("Saya lapar.", "😋"),
-    ("Saya haus.", "🥤"),
-    ("Saya sudah kenyang.", "😌"),
+    ("Siapa nama kamu?", "🏷️"),
+    ("Saya lapar.", "img:lapar"),
+    ("Saya haus.", "img:haus"),
+    ("Saya sudah kenyang.", "img:kenyang"),
+    ("Saya senang.", "😄"),
+    ("Saya sedih.", "😢"),
+    ("Saya takut.", "😨"),
+    ("Saya sakit perut.", "🤒"),
+    ("Saya mau makan.", "img:makan"),
+    ("Saya mau minum air.", "img:minum"),
     ("Saya mau tidur.", "😴"),
     ("Saya mau mandi.", "🛁"),
     ("Saya mau pipis.", "🚽"),
-    ("Di mana kamar mandi?", "🚿"),
-    ("Saya sakit perut.", "🤒"),
-    ("Saya capek.", "😩"),
-    ("Saya senang sekali.", "😊"),
-    ("Saya sedih.", "😢"),
-    ("Saya sayang Ibu.", "🥰"),
-    ("Saya sayang Ayah.", "❤️"),
-    ("Ibu, tolong saya.", "🆘"),
+    ("Ayo cuci tangan.", "🧼"),
+    ("Ayo gosok gigi.", "img:gosok_gigi"),
     ("Ayo main bola.", "⚽"),
-    ("Ayo belajar bersama.", "📖"),
-    ("Mari cuci tangan.", "🧼"),
-    ("Saya mau pulang.", "🏡"),
+    ("Ayo belajar.", "img:belajar"),
     ("Saya pergi ke sekolah.", "🏫"),
+    ("Saya mau pulang.", "🏡"),
+    ("Ini buku saya.", "📕"),
+    ("Ini pensil saya.", "✏️"),
     ("Saya suka apel.", "🍎"),
     ("Kucing itu lucu.", "🐱"),
     ("Adik sedang tidur.", "👶"),
-    ("Ayah baca buku.", "📚"),
+    ("Ayah baca buku.", "📖"),
     ("Kakak main sepeda.", "🚲"),
-    ("Ini buku saya.", "📕"),
-    ("Boleh saya pinjam pensil?", "✏️"),
-    ("Saya punya kucing.", "🐈"),
-    ("Hari ini hujan.", "🌧️"),
-    ("Saya mau minum susu.", "🥛"),
-    ("Ayo gosok gigi.", "🪥"),
-    ("Teman saya baik.", "🧑‍🤝‍🧑"),
+    ("Saya sayang Ibu.", "🥰"),
     ("Saya bisa.", "💪"),
 ]
 

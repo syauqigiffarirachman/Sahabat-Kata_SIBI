@@ -1,4 +1,4 @@
-// Gerak mulut + suara huruf (komponen Streamlit v2, tanpa iframe).
+// Gerak bibir (foto wajah manusia) + suara huruf (komponen Streamlit v2, tanpa iframe).
 //
 // Teks yang diucapkan diubah menjadi deretan fonem Bahasa Indonesia (ejaan
 // Indonesia hampir fonemis), tiap fonem dipetakan ke bentuk mulut (visem):
@@ -183,154 +183,31 @@ function siapkan(track) {
   }
 }
 
-// ------------------------------------------------------------ gambar
-const SKIN = "#F4C7A1", SKIN_D = "#C98B61", SKIN_L = "#FBE0C8";
-const f = (n) => n.toFixed(2);
-const lerp = (a, b, t) => a + (b - a) * t;
+// ------------------------------------------------------------ gambar (foto bibir manusia)
+// Tiap visem ditampilkan sebagai foto wajah bagian bawah (orang yang sama), agar anak
+// melihat gerak bibir yang mirip aslinya. Foto ada di <fotoDir>/<nama>.webp.
+const FOTO_VISEM = {
+  rest: "diam", a: "a", H: "a", e: "e", E: "e", K: "e", i: "i", Y: "i",
+  o: "o", u: "u", W: "u", P: "mbp", F: "fv", T: "tdl", L: "tdl", R: "tdl", S: "s", C: "s",
+};
+const FOTO = [...new Set(Object.values(FOTO_VISEM))];
 
-function svgMarkup(u) {
-  return `
-<svg viewBox="0 0 240 236" role="img" aria-label="Animasi gerak mulut" xmlns="http://www.w3.org/2000/svg">
- <defs>
-  <linearGradient id="sk${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SKIN_L}"/><stop offset=".55" stop-color="${SKIN}"/><stop offset="1" stop-color="#EDB98F"/></linearGradient>
-  <radialGradient id="ns${u}" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#FDE7D3"/><stop offset="1" stop-color="${SKIN}"/></radialGradient>
-  <radialGradient id="cv${u}" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#3B0D16"/><stop offset="1" stop-color="#6B2430"/></radialGradient>
-  <linearGradient id="ul${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9585D"/><stop offset="1" stop-color="#CF6E6E"/></linearGradient>
-  <linearGradient id="ll${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D98380"/><stop offset="1" stop-color="#BF5E60"/></linearGradient>
-  <linearGradient id="tg${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9868B"/><stop offset="1" stop-color="#B9505C"/></linearGradient>
-  <linearGradient id="th${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECE5D8"/></linearGradient>
-  <clipPath id="cl${u}"><path class="clip"/></clipPath>
- </defs>
- <path class="face" fill="url(#sk${u})" stroke="${SKIN_D}" stroke-width="1.2"/>
- <ellipse class="blushL" rx="22" ry="12" fill="#F08A8A" opacity=".2"/>
- <ellipse class="blushR" rx="22" ry="12" fill="#F08A8A" opacity=".2"/>
- <path d="M111 0 C111 28 108 46 105 60" fill="none" stroke="${SKIN_D}" stroke-width="1.3" opacity=".28"/>
- <path d="M129 0 C129 28 132 46 135 60" fill="none" stroke="${SKIN_D}" stroke-width="1.3" opacity=".22"/>
- <ellipse cx="120" cy="86" rx="24" ry="4.5" fill="${SKIN_D}" opacity=".22"/>
- <ellipse cx="103" cy="76" rx="9" ry="7" fill="${SKIN}" stroke="${SKIN_D}" stroke-width=".9"/>
- <ellipse cx="137" cy="76" rx="9" ry="7" fill="${SKIN}" stroke="${SKIN_D}" stroke-width=".9"/>
- <ellipse cx="120" cy="70" rx="14" ry="12" fill="url(#ns${u})" stroke="${SKIN_D}" stroke-width=".7" stroke-opacity=".5"/>
- <ellipse cx="111.5" cy="80.5" rx="4.4" ry="2.3" fill="#7A4632" transform="rotate(12 111.5 80.5)"/>
- <ellipse cx="128.5" cy="80.5" rx="4.4" ry="2.3" fill="#7A4632" transform="rotate(-12 128.5 80.5)"/>
- <g class="nasal" fill="none" stroke="#7B5CFF" stroke-width="2.2" stroke-linecap="round" opacity="0">
-  <path d="M86 64 q-6 7 0 14"/><path d="M78 59 q-10 12 0 24"/>
-  <path d="M154 64 q6 7 0 14"/><path d="M162 59 q10 12 0 24"/>
- </g>
- <path class="fold" fill="none" stroke="${SKIN_D}" stroke-width="1.4" stroke-linecap="round"/>
- <path class="philt" fill="none" stroke="${SKIN_D}" stroke-width="1" opacity=".25"/>
- <path class="chin" fill="none" stroke="${SKIN_D}" stroke-width="1.3" stroke-linecap="round" opacity=".22"/>
- <path class="cavity" fill="url(#cv${u})"/>
- <g clip-path="url(#cl${u})">
-  <path class="tongue" fill="url(#tg${u})"/>
-  <path class="tgline" fill="none" stroke="#A8434F" stroke-width=".9" opacity=".55"/>
-  <g class="upT"><rect x="91" width="58" rx="3.5" fill="url(#th${u})" stroke="#D9D0C2" stroke-width=".5"/>
-   <path class="upSep" fill="none" stroke="#D2C8B8" stroke-width=".7"/></g>
-  <g class="loT"><rect x="94" width="52" rx="3" fill="url(#th${u})" stroke="#D9D0C2" stroke-width=".5"/>
-   <path class="loSep" fill="none" stroke="#D2C8B8" stroke-width=".7"/></g>
- </g>
- <path class="lipU" fill="url(#ul${u})" stroke="#A44A50" stroke-width=".7" stroke-linejoin="round"/>
- <path class="lipL" fill="url(#ll${u})" stroke="#A44A50" stroke-width=".7" stroke-linejoin="round"/>
- <ellipse class="shine" fill="#fff" opacity=".28"/>
- <path class="line" fill="none" stroke="#7A2C33" stroke-width="1.1" stroke-linecap="round"/>
- <g class="air" fill="none" stroke="#4C6FFF" stroke-width="2" stroke-linecap="round" opacity="0">
-  <path class="a1"/><path class="a2"/><path class="a3"/>
- </g>
-</svg>`;
+function stageMarkup() {
+  return FOTO.map((n) => `<img class="fb" data-n="${n}" alt="" draggable="false">`).join("") +
+    '<span class="sr">Foto gerak bibir</span>';
 }
 
-function draw(el, p, now) {
-  const cx = 120, cy = 132;
-  const wp = Math.max(0, p.wide);
-  const W = 80 * (1 + 0.2 * p.wide - 0.36 * p.round);
-  const H = 44 * p.open;
-  const IW = W * (0.88 - 0.34 * p.round);
-  const Cy = cy - 3.2 * wp + 1.5 * p.round;
-  let yTop = cy - H * 0.4 - 9 * p.tuck;
-  let yBot = lerp(cy + H * 0.6, cy - 0.5, p.tuck); // f/v: bibir bawah naik ke gigi atas
-  if (yBot < yTop) yBot = yTop;
-  const tU = (9 + 4 * p.round - 1.8 * p.press) * (1 - 0.15 * wp);
-  const tL = (11.5 + 4.5 * p.round - 2.5 * p.press - 3 * p.tuck) * (1 - 0.15 * wp);
-  const Lx = cx - W / 2, Rx = cx + W / 2, lx = cx - IW / 2, rx = cx + IW / 2;
-  const ty = Cy - (Cy - yTop) / 0.75, by = Cy + (yBot - Cy) / 0.75;
-  const a = 0.28 + 0.22 * p.round;
-  const oc = 0.36 + 0.13 * p.round; // kendali sudut luar: makin bulat, makin tumpul
+function pasangFoto(st, dir) {
+  if (st.fotoDir === dir) return;
+  st.fotoDir = dir;
+  st.box.querySelectorAll(".fb").forEach((im) => { im.src = `${dir}${im.dataset.n}.webp`; });
+}
 
-  const innerTopLR = `M${f(lx)} ${f(Cy)} C${f(cx - IW * a)} ${f(ty)} ${f(cx + IW * a)} ${f(ty)} ${f(rx)} ${f(Cy)}`;
-  const innerBotRL = `C${f(cx + IW * a)} ${f(by)} ${f(cx - IW * a)} ${f(by)} ${f(lx)} ${f(Cy)}`;
-  const inner = `${innerTopLR} ${innerBotRL}Z`;
-  el.cavity.setAttribute("d", inner);
-  el.clip.setAttribute("d", inner);
-  el.line.setAttribute("d", innerTopLR);
-  el.line.setAttribute("opacity", f(Math.max(0.25, 1 - p.open * 3)));
-
-  const sh = Cy - (Cy - yTop) * 0.55 - tU * 0.45;
-  el.lipU.setAttribute("d",
-    `M${f(Lx)} ${f(Cy)} C${f(cx - W * oc)} ${f(sh)} ${f(cx - W * 0.22)} ${f(yTop - tU)} ${f(cx - W * 0.115)} ${f(yTop - tU * 1.06)}` +
-    ` C${f(cx - W * 0.06)} ${f(yTop - tU * 1.08)} ${f(cx - W * 0.035)} ${f(yTop - tU * 0.8)} ${f(cx)} ${f(yTop - tU * 0.8)}` +
-    ` C${f(cx + W * 0.035)} ${f(yTop - tU * 0.8)} ${f(cx + W * 0.06)} ${f(yTop - tU * 1.08)} ${f(cx + W * 0.115)} ${f(yTop - tU * 1.06)}` +
-    ` C${f(cx + W * 0.22)} ${f(yTop - tU)} ${f(cx + W * oc)} ${f(sh)} ${f(Rx)} ${f(Cy)}` +
-    ` L${f(rx)} ${f(Cy)} C${f(cx + IW * a)} ${f(ty)} ${f(cx - IW * a)} ${f(ty)} ${f(lx)} ${f(Cy)}Z`);
-  const lo = yBot + tL * 1.12, ls = Cy + (yBot - Cy) * 0.6 + tL * 0.7;
-  el.lipL.setAttribute("d",
-    `M${f(Lx)} ${f(Cy)} C${f(cx - W * (oc - 0.02))} ${f(ls)} ${f(cx - W * 0.2)} ${f(lo)} ${f(cx)} ${f(lo)}` +
-    ` C${f(cx + W * 0.2)} ${f(lo)} ${f(cx + W * (oc - 0.02))} ${f(ls)} ${f(Rx)} ${f(Cy)}` +
-    ` L${f(rx)} ${f(Cy)} ${innerBotRL}Z`);
-  el.shine.setAttribute("cx", f(cx));
-  el.shine.setAttribute("cy", f(yBot + tL * 0.5));
-  el.shine.setAttribute("rx", f(W * 0.15));
-  el.shine.setAttribute("ry", f(tL * 0.2));
-
-  // gigi atas & bawah
-  const upH = 2 + p.tu * 11 + p.tuck * 8;
-  const upY = yTop - 3;
-  el.upR.setAttribute("y", f(upY));
-  el.upR.setAttribute("height", f(upH + 3));
-  el.upSep.setAttribute("d", [0, -8, 8, -15.5, 15.5, -22, 22].map((d) => `M${f(cx + d)} ${f(upY)} V${f(upY + upH + 2)}`).join(" "));
-  const loH = 2 + p.tl * 7;
-  const loY = yBot - loH;
-  el.loR.setAttribute("y", f(loY));
-  el.loR.setAttribute("height", f(loH + 4));
-  el.loSep.setAttribute("d", [0, -7, 7, -14, 14, -20, 20].map((d) => `M${f(cx + d)} ${f(loY - 1)} V${f(loY + loH + 4)}`).join(" "));
-
-  // lidah: ujungnya naik ke belakang gigi atas untuk t/d/n/l/r
-  const tw = Math.min(58, IW * 0.8 + 10);
-  const yb = yBot + 10;
-  const tt = lerp(yBot - 2 - H * 0.12, yTop + p.tu * 11 - 1, Math.min(1, p.tongue));
-  const k = 0.42 - 0.22 * p.tongue;
-  const side = tt + (yb - tt) * 0.25;
-  el.tongue.setAttribute("d",
-    `M${f(cx - tw / 2)} ${f(yb)} C${f(cx - tw / 2)} ${f(side)} ${f(cx - tw * k)} ${f(tt)} ${f(cx)} ${f(tt)}` +
-    ` C${f(cx + tw * k)} ${f(tt)} ${f(cx + tw / 2)} ${f(side)} ${f(cx + tw / 2)} ${f(yb)}Z`);
-  el.tgline.setAttribute("d", `M${f(cx)} ${f(tt + 3)} V${f(yb)}`);
-
-  // wajah: rahang turun saat mulut terbuka
-  const j = p.open;
-  const chinY = 214 + 13 * j;
-  el.face.setAttribute("d",
-    `M14 -2 L226 -2 C230 70 222 142 196 ${f(180 + 6 * j)} C174 ${f(208 + 10 * j)} 148 ${f(chinY)} 120 ${f(chinY)}` +
-    ` C92 ${f(chinY)} 66 ${f(208 + 10 * j)} 44 ${f(180 + 6 * j)} C18 142 10 70 14 -2Z`);
-  el.blushL.setAttribute("cx", "58"); el.blushL.setAttribute("cy", f(116 - 7 * wp));
-  el.blushR.setAttribute("cx", "182"); el.blushR.setAttribute("cy", f(116 - 7 * wp));
-  el.fold.setAttribute("d",
-    `M97 82 C88 96 ${f(Lx - 9)} ${f(Cy - 10)} ${f(Lx - 5)} ${f(Cy + 12)} M143 82 C152 96 ${f(Rx + 9)} ${f(Cy - 10)} ${f(Rx + 5)} ${f(Cy + 12)}`);
-  el.fold.setAttribute("opacity", f(0.12 + 0.3 * wp));
-  const pk = yTop - tU * 1.06;
-  el.philt.setAttribute("d", `M115 88 L${f(cx - W * 0.1)} ${f(pk - 1)} M125 88 L${f(cx + W * 0.1)} ${f(pk - 1)}`);
-  const cz = lo + 15 + 4 * j;
-  el.chin.setAttribute("d", `M${f(cx - 15)} ${f(cz)} Q${f(cx)} ${f(cz + 5)} ${f(cx + 15)} ${f(cz)}`);
-
-  // bantuan visual: getar hidung (m/n/ng/ny) dan aliran udara (s/f/h/c)
-  el.nasal.setAttribute("opacity", f(p.nasal * (0.6 + 0.4 * Math.sin(now / 45))));
-  el.air.setAttribute("opacity", f(Math.min(1, p.air) * 0.75));
-  if (p.air > 0.02) {
-    const ph = (now / 420) % 1;
-    [el.a1, el.a2, el.a3].forEach((path, i) => {
-      const x = Rx + 6 + ((ph + i / 3) % 1) * 26;
-      const y = Cy - 8 + i * 8;
-      path.setAttribute("d", `M${f(x)} ${f(y)} q4 -3 8 0 t8 0`);
-      path.setAttribute("opacity", f(1 - ((ph + i / 3) % 1)));
-    });
-  }
+function tampilFoto(st, visem) {
+  const n = FOTO_VISEM[visem] || "diam";
+  if (n === st.fotoNow) return;
+  st.fotoNow = n;
+  st.box.querySelectorAll(".fb").forEach((im) => im.classList.toggle("on", im.dataset.n === n));
 }
 
 // ------------------------------------------------------------ komponen
@@ -345,7 +222,7 @@ function setup(root) {
   const u = `m${++nomor}`;
   const box = root.querySelector(".mw");
   box.innerHTML = `
-    <div class="stage">${svgMarkup(u)}</div>
+    <div class="stage">${stageMarkup()}</div>
     <div class="seq"></div>
     <div class="cap" aria-live="polite"></div>
     <div class="ctl">
@@ -355,13 +232,8 @@ function setup(root) {
     <div class="extra"></div>
     <div class="note"></div>`;
   const q = (s) => box.querySelector(s);
-  const el = {};
-  for (const c of ["clip", "cavity", "tongue", "tgline", "upSep", "loSep", "lipU", "lipL", "shine", "line", "face",
-    "blushL", "blushR", "fold", "philt", "chin", "nasal", "air", "a1", "a2", "a3"]) el[c] = q(`.${c}`);
-  el.upR = q(".upT rect");
-  el.loR = q(".loT rect");
   const st = {
-    el, box, u, p: { ...BASE }, anim: null, raf: 0, last: 0, run: 0, slow: false, busy: false,
+    box, u, p: { ...BASE }, fotoDir: null, fotoNow: null, anim: null, raf: 0, last: 0, run: 0, slow: false, busy: false,
     data: null, sig: null,
     playBtn: q(".play"), slowBtn: q(".slow"), seq: q(".seq"), cap: q(".cap"), extra: q(".extra"), note: q(".note"),
   };
@@ -369,7 +241,7 @@ function setup(root) {
     st.slow = !st.slow;
     st.slowBtn.setAttribute("aria-pressed", String(st.slow));
   };
-  draw(el, st.p, 0);
+  tampilFoto(st, "rest");
   return st;
 }
 
@@ -380,7 +252,7 @@ function loop(st) {
     const dt = Math.min(50, now - st.last);
     st.last = now;
     const A = st.anim;
-    let target = BASE, seg = null;
+    let target = BASE, seg = null, fotoV = "rest";
     const tau = st.slow ? 55 : 38;
     if (A && A.began != null && A.audio) {
       // suara manusia: posisi animasi = posisi suara (currentTime), tepat per milidetik
@@ -390,6 +262,7 @@ function loop(st) {
       A.tl = tl;
       const r = targetAt(tl + tau * 0.9 * (A.line.end - 45) / info.lama, A.line, now);
       target = r.p;
+      if (r.seg) fotoV = r.seg.tk.v;
       if (A.env && target.open > 0.1) {
         const e = A.env[Math.min(A.env.length - 1, Math.floor(ms / 10))] || 0;
         target = { ...target, open: Math.min(1.1, target.open * (0.55 + 0.7 * e)) };
@@ -411,6 +284,7 @@ function loop(st) {
       A.tl = tl;
       const r = targetAt(tl + tau * 0.9, A.line, now); // antisipasi: mulut bersiap sebelum bunyi
       target = r.p;
+      if (r.seg) fotoV = r.seg.tk.v;
       seg = targetAt(tl, A.line, now).seg;
       const lewatBatas = now - A.began > A.line.end * A.k * 2.5 + 900;
       if (tl >= A.line.end + 160 && (!A.speaking || lewatBatas)) { st.anim = null; A.done(); }
@@ -422,7 +296,7 @@ function loop(st) {
       st.p[key] += d * kf;
       diff = Math.max(diff, Math.abs(d));
     }
-    draw(st.el, st.p, now);
+    tampilFoto(st, fotoV);
     highlight(st, seg);
     if (st.anim || diff > 0.002) st.raf = requestAnimationFrame(step);
     else st.raf = 0;
@@ -603,6 +477,7 @@ function build(st) {
   const tracks = d.tracks || [];
   const extras = d.extras || [];
   st.box.style.setProperty("--mw-size", `${d.size || 280}px`);
+  pasangFoto(st, d.fotoDir || "bibir/");
   st.seq.innerHTML = "";
   if (tracks.length > 1) {
     tracks.forEach((t, i) => {

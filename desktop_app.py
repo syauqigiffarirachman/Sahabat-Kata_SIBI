@@ -1,4 +1,4 @@
-"""Aplikasi Desktop SIBI Translator Real-time (OpenCV + MediaPipe + AI).
+"""Aplikasi Desktop Sahabat Kata Real-time (OpenCV + MediaPipe + AI).
 
 Menerjemahkan bahasa isyarat SIBI secara langsung melalui webcam
 dengan visualisasi HUD modern, stabilisasi pose, dan fitur Text-to-Speech.
@@ -79,7 +79,7 @@ def draw_hud(
     mode_color = (0, 230, 115) if mode == "HURUF" else (255, 178, 50)
     cv2.putText(
         frame,
-        f"SIBI TRANSLATOR [MODE: {mode}]",
+        f"SAHABAT KATA [MODE: {mode}]",
         (15, 35),
         cv2.FONT_HERSHEY_DUPLEX,
         0.75,
@@ -170,7 +170,7 @@ def draw_hud(
 def main() -> None:
     """Fungsi utama menjalankan aplikasi desktop."""
     print("=" * 60)
-    print("🤟 MEMULAI SIBI TRANSLATOR DESKTOP")
+    print("🤟 MEMULAI SAHABAT KATA DESKTOP")
     print("=" * 60)
 
     try:
@@ -256,7 +256,7 @@ def main() -> None:
                 top_candidates=top_candidates
             )
 
-            cv2.imshow("SIBI Translator Desktop", frame_hud)
+            cv2.imshow("Sahabat Kata Desktop", frame_hud)
 
             # Keyboard Input Handling
             key = cv2.waitKey(1) & 0xFF
