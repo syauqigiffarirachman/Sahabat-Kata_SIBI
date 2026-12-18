@@ -5,7 +5,8 @@
 # - Bila dataset kamera (training/dataset) berubah, model huruf HP dilatih ulang,
 #   lalu model dan versi web (docs/) ikut diperbarui dan di-commit balik ke main.
 # - APK diunggah ke SATU rilis bernama "apk-terbaru" yang diganti setiap build,
-#   jadi APK tidak menumpuk. Nama file memuat tanggal dan kode commit.
+#   jadi APK tidak menumpuk. Nama file memuat tanggal dan kode commit, plus salinan
+#   bernama tetap SahabatKata.apk untuk QR code (unduh/qr-apk.png).
 # - Tanda tangan rilis memakai GitHub Secrets (lihat android/README.md).
 #   Tanpa Secrets, APK tetap dibuat tetapi bertanda tangan debug.
 
@@ -184,7 +185,9 @@ jobs:
               echo "Pasang langsung di HP: APK ini menimpa versi sebelumnya tanpa menghapus data."
             fi
           } > "$RUNNER_TEMP/catatan.md"
-          gh release create apk-terbaru "$BERKAS" \
+          # Salinan bernama tetap: alamat unduhnya tidak pernah berubah (dipakai QR code di unduh/).
+          cp "$BERKAS" "$RUNNER_TEMP/SahabatKata.apk"
+          gh release create apk-terbaru "$BERKAS" "$RUNNER_TEMP/SahabatKata.apk" \
             --target "$GITHUB_SHA" \
             --title "Sahabat Kata APK terbaru ($TGL)" \
             --notes-file "$RUNNER_TEMP/catatan.md" \

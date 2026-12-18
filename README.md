@@ -66,6 +66,10 @@ Deskripsi bentuk tangan perlu diverifikasi guru SLB / pedoman resmi SIBI.
 APK terbaru selalu tersedia di **[Releases → Sahabat Kata APK terbaru](https://github.com/syauqigiffarirachman/Sahabat-Kata_SIBI/releases/tag/apk-terbaru)**
 (Android 8.0+, ±33 MB, berjalan tanpa internet). APK dibuat ulang otomatis oleh GitHub Actions
 setiap ada perubahan isi aplikasi yang di-push ke `main`.
+
+**Bagikan lewat QR code:** cetak [`unduh/poster-unduh.png`](unduh/poster-unduh.png) atau pakai
+[`unduh/qr-apk.png`](unduh/qr-apk.png). QR selalu mengunduh APK terbaru, jadi cukup dicetak sekali.
+
 Isinya: Belajar huruf (foto tangan + wajah bicara + suara manusia), Kamus, Kuis, Eja kata, dan
 Kamera & suara (isyarat → teks dengan MediaPipe di HP, suara/teks → isyarat).
 Cara pasang, build ulang, dan kunci tanda tangan: lihat [android/README.md](android/README.md).
