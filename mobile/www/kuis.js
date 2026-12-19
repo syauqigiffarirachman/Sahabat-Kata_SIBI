@@ -228,7 +228,7 @@ function tampilSoal() {
   let badan = "";
   if (q.jenis === "huruf") {
     badan = `<h3 class="tanya">Huruf apa ini?</h3>
-      <div class="kotak-tangan"><img src="${A.foto(q.benar)}" alt="Tebak bentuk tangan ini" width="300" height="300"></div>
+      <div class="kotak-tangan soal"><img src="${A.foto(q.benar)}" alt="Tebak bentuk tangan ini" width="300" height="300"></div>
       <div class="pilihan">${tombolOpsi(q, q.pilihan.map((h) => [h, h]))}</div>`;
   } else if (q.jenis === "tangan") {
     badan = `<h3 class="tanya">Mana isyarat tangan huruf ini?</h3>

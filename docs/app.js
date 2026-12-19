@@ -127,9 +127,9 @@ function belajar() {
     <div class="kemajuan-teks">${S.bisa.size} dari ${K.huruf.length} huruf sudah bisa</div>
     <div class="duo">
       <div class="kotak-tangan" id="tangan"><img src="${foto(h)}" alt="Bentuk tangan huruf ${h}" width="300" height="300"></div>
-      <div><div class="huruf-besar">${h}</div><div class="dibaca">dibaca “${esc(info.ucap)}”</div></div>
+      <div><div class="huruf-besar">${h}</div><div class="dibaca">dibaca “${esc(info.ucap)}”</div>
+        <p class="kecil geser-tip">Usap foto untuk ganti huruf.</p></div>
     </div>
-    <p class="kecil geser-tip">Usap foto ke kiri/kanan untuk ganti huruf.</p>
     <div class="mulut-host" id="mulut"></div>
     <div class="desk">${esc(info.deskripsi)}</div>
     ${h === "J" || h === "Z" ? '<div class="info">Huruf ini bergerak. Gambar menunjukkan posisi awal tangan.</div>' : ""}
