@@ -31,6 +31,8 @@ def daftar_teks() -> list[tuple[str, tuple[str, ...]]]:
     tambahan = [k for k, _e, _kat in kosakata.semua_kata()]
     tambahan += [k.capitalize() for k in content.KATA_KAMERA]
     tambahan += [k for k, _e in content.KALIMAT]
+    tambahan += [k for daftar in content.KAMUS.values() for k, _f in daftar]
+    tambahan += [k for k, _v in content.KAMUS_KALIMAT]
     for teks in tambahan:
         if teks not in sudah:
             sudah.add(teks)

@@ -24,7 +24,7 @@ const S = {
   bisa: new Set(simpan.ambil("bisa", [])),
   // kuis: lihat kuis.js (progres level disimpan di "kuisProgres")
   kamusBag: "kata",
-  kamusKat: "Semua",
+  kamusKat: "",
   eja: simpan.ambil("eja", ""),
   ejaH: simpan.ambil("ejaH", "A"),
   cari: "",
@@ -98,6 +98,8 @@ window.addEventListener("popstate", () => buka(location.hash.slice(1) || "belaja
 window.sibiKembali = () => {
   const d = $("#tentang");
   if (d.open) { d.close(); return true; }
+  const dk = $("#kata-detail");
+  if (dk && dk.open) { dk.close(); return true; }
   if (S.hal !== "belajar") { buka("belajar"); return true; }
   return false;
 };
@@ -106,7 +108,16 @@ document.querySelector(".nav").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-hal]");
   if (b) buka(b.dataset.hal);
 });
-$("#btn-info").addEventListener("click", () => { $("#versi").textContent = `Versi ${VERSI}`; $("#tentang").showModal(); });
+$("#btn-info").addEventListener("click", () => {
+  $("#versi").textContent = `Versi ${VERSI}`;
+  const ul = $("#kredit-foto");
+  // atribusi foto CC (tautan ditulis sebagai teks agar tidak membuka situs di dalam aplikasi)
+  if (ul && !ul.childElementCount && K?.kreditFoto) {
+    ul.innerHTML = K.kreditFoto.map(([kata, pembuat, lisensi, url]) =>
+      `<li><b>${esc(kata)}</b>: ${esc(pembuat)}, ${esc(lisensi)}<br><span class="url">${esc(url)}</span></li>`).join("");
+  }
+  $("#tentang").showModal();
+});
 
 // tombol "Dengarkan" di mana pun
 isi.addEventListener("click", (e) => {
@@ -225,57 +236,63 @@ function perbaruiHuruf(host) {
 }
 
 // ------------------------------------------------------------ halaman: kamus
-const PER_HALAMAN = 40;
-const judulKata = (k) => k.charAt(0) + k.slice(1).toLowerCase();
+// Kamus untuk anak SD Tuli: utamakan gambar, gerak, dan suara; tulisan sesedikit mungkin.
+// Kata = foto asli per kategori (ketuk foto -> foto besar, suara, isyarat huruf).
+// Kalimat = video orang asli memperagakan isyarat SIBI + suara.
+const fotoKamus = (f) => `foto_kamus/${f}.webp`;
 
 function kamus() {
-  const BAGIAN = { kata: "🖼️ Kata", isyarat: "👋 Isyarat", kalimat: "💬 Kalimat" };
+  const BAGIAN = { kata: "🖼️ Kata", kalimat: "🎬 Kalimat" };
+  const kategori = K.kamus.filter(([, daftar]) => daftar.length);
+  if (!kategori.some(([n]) => n === S.kamusKat)) S.kamusKat = kategori.length ? kategori[0][0] : "";
+  if (!BAGIAN[S.kamusBag]) S.kamusBag = "kata";
   isi.innerHTML = `
     <div class="segmen" role="group" aria-label="Bagian kamus">
       ${Object.entries(BAGIAN).map(([k, v]) => `<button type="button" data-bag="${k}" aria-pressed="${k === S.kamusBag}">${v}</button>`).join("")}
     </div>
-    <input type="search" class="cari" id="cari" placeholder="Cari kata, mis. makan" aria-label="Cari kata" value="${esc(S.cari)}" autocomplete="off">
-    <div class="chips kat-chips" id="kat" role="group" aria-label="Kategori"></div>
     <div id="hasil"></div>`;
-  let batas = PER_HALAMAN;
 
+  const tampilKata = (out) => {
+    const [, daftar] = kategori.find(([n]) => n === S.kamusKat) || ["", []];
+    out.innerHTML = `
+      <div class="kat-foto" role="group" aria-label="Kategori">
+        ${kategori.map(([n, d]) => `<button type="button" data-kat="${esc(n)}" aria-pressed="${n === S.kamusKat}">
+          <img src="${fotoKamus(d[0][1])}" alt="" loading="lazy" decoding="async"><span>${esc(n)}</span></button>`).join("")}
+      </div>
+      ${daftar.length ? `<div class="grid-foto">
+        ${daftar.map(([k, f]) => `<button type="button" class="ubin-foto" data-kata="${esc(k)}" data-foto="${esc(f)}" aria-label="${esc(k)}">
+          <img src="${fotoKamus(f)}" alt="" loading="lazy" decoding="async"><b>${esc(k)}</b></button>`).join("")}
+      </div>` : '<div class="kosong">Foto sedang disiapkan.</div>'}`;
+    const aktif = out.querySelector(".kat-foto [aria-pressed='true']");
+    if (aktif) aktif.scrollIntoView({ block: "nearest", inline: "center" });
+  };
+
+  const tampilKalimat = (out) => {
+    out.innerHTML = `<div class="daftar-kalimat">${K.kamusKalimat.map(([k, v, ada]) => `
+      <div class="kartu-kalimat">
+        ${ada
+          ? `<video class="video-isyarat" src="video_kalimat/${v}.mp4" muted loop playsinline autoplay preload="metadata" aria-label="Video isyarat ${esc(k)}"></video>`
+          : `<div class="video-kosong"><img src="maskot/lebah-poni.webp" alt=""><span>Video isyarat segera hadir</span></div>`}
+        <div class="kalimat-teks">${esc(k)}</div>
+        <div class="baris">
+          <button type="button" class="btn utama" data-ucap="${esc(k)}">${IKON_SUARA}Dengarkan</button>
+          ${ada ? `<button type="button" class="btn" data-pelan aria-pressed="false">🐢 Pelan</button>` : ""}
+        </div>
+      </div>`).join("")}</div>`;
+    // putar video hanya saat terlihat di layar (hemat baterai)
+    const vid = [...out.querySelectorAll("video")];
+    if ("IntersectionObserver" in window && vid.length) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause())), { threshold: 0.4 });
+      vid.forEach((v) => io.observe(v));
+      tutupKamus = () => io.disconnect();
+    }
+  };
+
+  let tutupKamus = null;
   const tampil = () => {
-    const q = S.cari.trim().toLowerCase();
+    if (tutupKamus) { tutupKamus(); tutupKamus = null; }
     const out = $("#hasil");
-    const kat = $("#kat");
-    kat.hidden = S.kamusBag !== "kata";
-    if (S.kamusBag === "kata") {
-      kat.innerHTML = [["Semua", "🌈", K.kosakata.length], ...K.kategori].map(([n, ikon, jml]) =>
-        `<button type="button" class="chip kat" data-kat="${esc(n)}" aria-pressed="${n === S.kamusKat}">${ikon} ${esc(n)} <small>${jml}</small></button>`).join("");
-      const kata = K.kosakata.filter(([k, , kt]) => (S.kamusKat === "Semua" || kt === S.kamusKat) && (!q || k.toLowerCase().includes(q)));
-      if (!kata.length) { out.innerHTML = '<div class="kosong">Kata tidak ditemukan. Coba kategori “Semua”.</div>'; return; }
-      out.innerHTML = `<p class="kecil">${kata.length} kata bergambar</p>
-        ${kata.slice(0, batas).map(([k, e]) => kartuKata(k, e)).join("")}
-        ${kata.length > batas ? `<button type="button" class="btn lebar" id="lagi">Tampilkan ${Math.min(PER_HALAMAN, kata.length - batas)} kata lagi</button>` : ""}`;
-      const lagi = $("#lagi");
-      if (lagi) lagi.onclick = () => { batas += PER_HALAMAN; tampil(); };
-      return;
-    }
-    if (S.kamusBag === "isyarat") {
-      const isyarat = Object.entries(K.kataIsyarat).filter(([k, v]) => !q || k.toLowerCase().includes(q) || v.deskripsi.toLowerCase().includes(q));
-      if (!isyarat.length) { out.innerHTML = '<div class="kosong">Isyarat kata tidak ditemukan.</div>'; return; }
-      out.innerHTML = `<p class="kecil">${isyarat.length} isyarat kata sehari-hari. Tanda 📷 = bisa dikenali kamera.</p>
-        ${isyarat.map(([k, v]) => { const kam = K.kataKamera[k]; return `
-        <details class="isyarat"><summary>${esc(judulKata(k))}${kam ? " 📷" : ""}</summary>
-          <div class="desk">${esc(v.deskripsi)}</div><div class="tip">💡 ${esc(v.tips)}</div>
-          ${kam ? `<div class="info">📷 Di kamera: ${esc(kam.cara)}</div>` : ""}
-          <button type="button" class="btn lebar" style="margin-top:10px" data-ucap="${esc(judulKata(k))}">${IKON_SUARA}Dengarkan</button>
-        </details>`; }).join("")}`;
-      return;
-    }
-    const kal = K.kalimat.filter(([k]) => !q || k.toLowerCase().includes(q));
-    if (!kal.length) { out.innerHTML = '<div class="kosong">Kalimat tidak ditemukan.</div>'; return; }
-    out.innerHTML = `<p class="kecil">${kal.length} kalimat sehari-hari. Buka untuk melihat isyarat tiap kata.</p>
-      ${kal.map(([k, e]) => `
-      <details class="isyarat kalimat"><summary><span class="em">${gbr(e, "mini")}</span>${esc(k)}</summary>
-        ${k.replace(/[.,?!]/g, "").split(/\s+/).map((t) => `<div class="kata-kecil">${esc(t)}</div>${strip(t, 44)}`).join("")}
-        <button type="button" class="btn lebar" style="margin-top:6px" data-ucap="${esc(k)}">${IKON_SUARA}Dengarkan</button>
-      </details>`).join("")}`;
+    if (S.kamusBag === "kata") tampilKata(out); else tampilKalimat(out);
   };
 
   isi.querySelector(".segmen").addEventListener("click", (e) => {
@@ -283,25 +300,48 @@ function kamus() {
     if (!b) return;
     S.kamusBag = b.dataset.bag;
     isi.querySelectorAll("[data-bag]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    batas = PER_HALAMAN;
     tampil();
   });
-  $("#kat").addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-kat]");
-    if (!b) return;
-    S.kamusKat = b.dataset.kat;
-    batas = PER_HALAMAN;
-    tampil();
-    const aktif = isi.querySelector(".chip.kat[aria-pressed='true']");
-    if (aktif) aktif.scrollIntoView({ block: "nearest", inline: "center" });
-  });
-  let t = 0;
-  $("#cari").addEventListener("input", (e) => {
-    S.cari = e.target.value;
-    clearTimeout(t);
-    t = setTimeout(() => { batas = PER_HALAMAN; tampil(); }, 150);
+  $("#hasil").addEventListener("click", (e) => {
+    const kat = e.target.closest("button[data-kat]");
+    if (kat) { S.kamusKat = kat.dataset.kat; tampil(); return; }
+    const ubinKata = e.target.closest("button[data-kata]");
+    if (ubinKata) { bukaKata(ubinKata.dataset.kata, ubinKata.dataset.foto); return; }
+    const pelan = e.target.closest("button[data-pelan]");
+    if (pelan) {
+      const v = pelan.closest(".kartu-kalimat").querySelector("video");
+      const on = pelan.getAttribute("aria-pressed") !== "true";
+      pelan.setAttribute("aria-pressed", String(on));
+      pelan.classList.toggle("bintang", on);
+      if (v) { v.playbackRate = on ? 0.5 : 1; v.play().catch(() => {}); }
+    }
   });
   tampil();
+  return () => { if (tutupKamus) tutupKamus(); };
+}
+
+// Foto besar satu kata: foto, suara otomatis, lalu isyarat huruf demi huruf.
+function bukaKata(kata, f) {
+  let d = $("#kata-detail");
+  if (!d) {
+    d = document.createElement("dialog");
+    d.id = "kata-detail";
+    d.className = "detail-kata";
+    document.body.append(d);
+    d.addEventListener("click", (e) => {
+      if (e.target === d || e.target.closest("[data-tutup]")) { d.close(); return; }
+      const u = e.target.closest("[data-ucap]");
+      if (u) ucapkan(u.dataset.ucap);
+    });
+  }
+  d.innerHTML = `
+    <button type="button" class="ikon-btn tutup" data-tutup aria-label="Tutup">✕</button>
+    <img class="foto-besar" src="${fotoKamus(f)}" alt="${esc(kata)}">
+    <div class="kata-besar">${esc(kata)}</div>
+    ${strip(kata, 52)}
+    <button type="button" class="btn utama lebar" data-ucap="${esc(kata)}">${IKON_SUARA}Dengarkan</button>`;
+  d.showModal();
+  ucapkan(kata);
 }
 
 // ------------------------------------------------------------ halaman: kuis (mobile/www/kuis.js)

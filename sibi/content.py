@@ -285,6 +285,44 @@ KALIMAT = [
     ("Saya bisa.", "💪"),
 ]
 
+# Kamus bergambar di aplikasi HP (revisi 19 Des 2026): sedikit kata tapi berkualitas, semua
+# dengan FOTO realistis (static/foto_kamus/<nama>.webp, dibuat dengan Canva AI gaya foto asli),
+# bukan emoji, karena banyak siswa SD Tuli belum lancar membaca. Hanya 5 kategori ini.
+# nama kategori -> [(kata, nama_foto), ...]; foto kata pertama dipakai sebagai ikon kategori.
+KAMUS = {
+    "Keluarga": [
+        ("Ayah", "ayah"), ("Ibu", "ibu"), ("Kakak", "kakak"), ("Adik", "adik"),
+        ("Kakek", "kakek"), ("Nenek", "nenek"), ("Keluarga", "keluarga"),
+    ],
+    "Perasaan": [
+        ("Senang", "senang"), ("Sedih", "sedih"), ("Marah", "marah"), ("Takut", "takut"),
+        ("Sakit", "sakit"), ("Ngantuk", "ngantuk"), ("Lapar", "lapar"), ("Haus", "haus"),
+    ],
+    "Bagian tubuh": [
+        ("Kepala", "kepala"), ("Rambut", "rambut"), ("Mata", "mata"), ("Telinga", "telinga"),
+        ("Hidung", "hidung"), ("Mulut", "mulut"), ("Gigi", "gigi"), ("Tangan", "tangan"), ("Kaki", "kaki"),
+    ],
+    "Hewan": [
+        ("Kucing", "kucing"), ("Ayam", "ayam"), ("Ikan", "ikan"), ("Burung", "burung"),
+        ("Bebek", "bebek"), ("Kambing", "kambing"), ("Sapi", "sapi"), ("Kelinci", "kelinci"),
+    ],
+    "Buah & sayur": [
+        ("Apel", "apel"), ("Pisang", "pisang"), ("Jeruk", "jeruk"), ("Mangga", "mangga"),
+        ("Semangka", "semangka"), ("Wortel", "wortel"), ("Tomat", "tomat"), ("Jagung", "jagung"),
+    ],
+}
+
+# Kalimat sehari-hari di kamus HP: fokus pada VIDEO orang asli memperagakan isyarat SIBI
+# (static/video_kalimat/<nama>.mp4, direkam guru/tim), plus suara. Bila videonya belum ada,
+# aplikasi menampilkan maskot "video sedang disiapkan". Lihat PANDUAN_REKAM.md.
+KAMUS_KALIMAT = [
+    ("Terima kasih", "terima_kasih"),
+    ("Sama-sama", "sama_sama"),
+    ("Tolong", "tolong"),
+    ("Saya mau makan.", "mau_makan"),
+    ("Saya mau minum.", "mau_minum"),
+]
+
 # Isyarat sederhana yang dikenali kamera di mode "Isyarat kata" (sibi/core/classifier_word.py
 # dan mobile/www/kamera.js). jenis "diam" = tahan bentuk tangan ±1 detik; "gerak" = lakukan
 # gerakannya. Ini bentuk sederhana agar bisa dibaca kamera, bukan pengganti kamus SIBI.

@@ -417,3 +417,42 @@ img.gbr.mini { width: 24px; height: 24px; border-radius: 6px; }
 .sapa img { width: 54px; height: auto; flex: 0 0 auto; }
 .sapa p { margin: 0; font-weight: 800; font-size: 14px; line-height: 1.35; position: relative; }
 .maskot-tentang { display: block; width: min(220px, 70%); height: auto; margin: -4px auto 4px; }
+
+/* ---------- kamus bergambar (foto asli) ---------- */
+.kat-foto { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -14px 10px; padding: 2px 14px 6px; }
+.kat-foto::-webkit-scrollbar { display: none; }
+.kat-foto button {
+  flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 76px; padding: 5px 4px 6px;
+  border: 2px solid var(--garis); border-radius: 16px; background: #fff; font-size: 12px; font-weight: 800; line-height: 1.15; cursor: pointer;
+}
+.kat-foto img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; }
+.kat-foto button[aria-pressed="true"] { border-color: var(--utama); background: #FFF0CC; color: var(--utama); box-shadow: 0 3px 0 var(--madu); }
+.grid-foto { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.ubin-foto {
+  display: flex; flex-direction: column; align-items: stretch; padding: 6px 6px 8px; border: 2px solid #EEE3D3; border-radius: 18px;
+  background: #fff; cursor: pointer; box-shadow: 0 4px 12px rgba(80,60,20,.08); transition: transform .1s;
+}
+.ubin-foto:active { transform: scale(.97); }
+.ubin-foto img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 13px; background: #F7EBD6; }
+.ubin-foto b { margin-top: 5px; font-size: 18px; font-weight: 900; text-align: center; }
+@media (min-width: 520px) { .grid-foto { grid-template-columns: repeat(3, 1fr); } }
+
+dialog.detail-kata { padding: 14px; text-align: center; position: relative; }
+.detail-kata .tutup { position: absolute; right: 8px; top: 8px; z-index: 1; background: rgba(255,255,255,.9); font-size: 20px; font-weight: 900; width: 42px; height: 42px; }
+.detail-kata .foto-besar { width: 100%; max-height: 52vh; aspect-ratio: 1; object-fit: cover; border-radius: 18px; }
+.detail-kata .kata-besar { font-size: 30px; font-weight: 900; margin: 6px 0 0; color: var(--utama); }
+.detail-kata .strip { padding: 4px 0 10px; }
+
+.daftar-kalimat { display: grid; gap: 14px; }
+.kartu-kalimat { background: #fff; border: 2px solid #EEE3D3; border-radius: 20px; padding: 8px 8px 10px; box-shadow: 0 4px 12px rgba(80,60,20,.08); }
+.video-isyarat, .video-kosong { display: block; width: 100%; aspect-ratio: 4 / 3; max-height: 46vh; border-radius: 14px; background: #2A1C0E; object-fit: cover; }
+.video-kosong { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #FFF4DA; color: var(--redup); font-weight: 800; font-size: 14px; }
+.video-kosong img { width: 84px; height: auto; }
+.kalimat-teks { font-size: 22px; font-weight: 900; text-align: center; margin: 6px 0 8px; }
+
+/* atribusi foto Kamus di dialog Tentang */
+details.kredit { margin-top: 6px; }
+details.kredit summary { cursor: pointer; color: var(--utama); font-weight: 700; }
+#kredit-foto { margin: 6px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.4; max-height: 30vh; overflow: auto; }
+#kredit-foto li { margin-bottom: 4px; }
+#kredit-foto .url { color: var(--redup); word-break: break-all; }

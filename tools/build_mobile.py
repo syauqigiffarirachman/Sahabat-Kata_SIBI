@@ -73,6 +73,14 @@ def main():
     for f in sorted((ROOT / "static" / "gambar").glob("*.webp")):
         salin(f, OUT / "gambar" / f.name)
 
+    # 4a2. foto realistis kamus (content.KAMUS) dan video isyarat kalimat (content.KAMUS_KALIMAT)
+    for f in sorted((ROOT / "static" / "foto_kamus").glob("*.webp")):
+        salin(f, OUT / "foto_kamus" / f.name)
+    video_ada = set()
+    for f in sorted((ROOT / "static" / "video_kalimat").glob("*.mp4")):
+        salin(f, OUT / "video_kalimat" / f.name)
+        video_ada.add(f.stem)
+
     # 4b. foto gerak bibir (wajah manusia per bentuk mulut, dipakai sibi/mulut.js)
     for f in sorted((ROOT / "static" / "bibir").glob("*.webp")):
         salin(f, OUT / "bibir" / f.name)
@@ -90,6 +98,11 @@ def main():
         suara[e["kecepatan"]][e["teks"]] = {"url": f"suara/{e['file']}", "mulai": e["mulai"], "lama": e["lama"]}
 
     # 6. konten
+    # atribusi foto Kamus berlisensi CC (ditampilkan di dialog Tentang)
+    f_kredit = ROOT / "static" / "foto_kamus" / "kredit.json"
+    kredit_foto = ([[k, v["pembuat"] or "-", v["lisensi"], v["halaman"]]
+                    for k, v in sorted(json.loads(f_kredit.read_text(encoding="utf-8")).items())]
+                   if f_kredit.exists() else [])
     konten = {
         "huruf": [{"h": h, **v, **content.BUNYI[h]} for h, v in content.HURUF.items()],
         "contoh": {h: [list(x) for x in v] for h, v in content.CONTOH_KATA.items()},
@@ -98,6 +111,11 @@ def main():
         "kategori": [list(x) for x in kosakata.kategori()],
         "kataBantu": content.KATA_BANTU,
         "kalimat": [list(x) for x in content.KALIMAT],
+        # kamus HP: hanya foto yang sudah ada yang ditampilkan
+        "kamus": [[kat, [[k, f] for k, f in daftar if (ROOT / "static" / "foto_kamus" / f"{f}.webp").exists()]]
+                  for kat, daftar in content.KAMUS.items()],
+        "kamusKalimat": [[k, v, v in video_ada] for k, v in content.KAMUS_KALIMAT],
+        "kreditFoto": kredit_foto,
         "kataKamera": content.KATA_KAMERA,
         "suara": suara,
     }

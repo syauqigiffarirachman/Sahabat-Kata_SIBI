@@ -175,6 +175,14 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Ayo belajar."
  },
+ "normal|Ayo cuci tangan.": {
+  "file": "ayo-cuci-tangan-normal-167557ae.mp3",
+  "kecepatan": "normal",
+  "lama": 1685,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ayo cuci tangan."
+ },
  "normal|Ayo gosok gigi.": {
   "file": "ayo-gosok-gigi-normal-2af97881.mp3",
   "kecepatan": "normal",
@@ -230,6 +238,14 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "Baju"
+ },
+ "normal|Balon": {
+  "file": "balon-normal-dff9b8b8.mp3",
+  "kecepatan": "normal",
+  "lama": 788,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Balon"
  },
  "normal|Bangun": {
   "file": "bangun-normal-f3fcac42.mp3",
@@ -575,6 +591,14 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Cokelat"
  },
+ "normal|Cokelat muda": {
+  "file": "cokelat-muda-normal-09061ab5.mp3",
+  "kecepatan": "normal",
+  "lama": 1318,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Cokelat muda"
+ },
  "normal|Cuci tangan": {
   "file": "cuci-tangan-normal-63077e17.mp3",
   "kecepatan": "normal",
@@ -783,6 +807,14 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Film"
  },
+ "normal|Flamingo": {
+  "file": "flamingo-normal-692eafdf.mp3",
+  "kecepatan": "normal",
+  "lama": 1060,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Flamingo"
+ },
  "normal|Foto": {
   "file": "foto-normal-e097404c.mp3",
   "kecepatan": "normal",
@@ -910,6 +942,14 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "Halo, apa kabar?"
+ },
+ "normal|Halo, teman.": {
+  "file": "halo-teman-normal-b29977f3.mp3",
+  "kecepatan": "normal",
+  "lama": 2038,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Halo, teman."
  },
  "normal|Handuk": {
   "file": "handuk-normal-3901af15.mp3",
@@ -1046,6 +1086,14 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "Ini buku saya."
+ },
+ "normal|Ini pensil saya.": {
+  "file": "ini-pensil-saya-normal-3e0fc666.mp3",
+  "kecepatan": "normal",
+  "lama": 1766,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini pensil saya."
  },
  "normal|Itu": {
   "file": "itu-normal-7fa3d663.mp3",
@@ -2271,6 +2319,14 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Sama-sama"
  },
+ "normal|Sandal": {
+  "file": "sandal-normal-a5b36fe6.mp3",
+  "kecepatan": "normal",
+  "lama": 992,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Sandal"
+ },
  "normal|Sapi": {
   "file": "sapi-normal-e42f06d4.mp3",
   "kecepatan": "normal",
@@ -2367,6 +2423,14 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Saya mau minum susu."
  },
+ "normal|Saya mau minum.": {
+  "file": "saya-mau-minum-normal-ddd3ec8b.mp3",
+  "kecepatan": "normal",
+  "lama": 1671,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Saya mau minum."
+ },
  "normal|Saya mau pipis.": {
   "file": "cache/saya-mau-pipis-normal-778a40ee.mp3",
   "kecepatan": "normal",
@@ -2446,6 +2510,14 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "Saya senang sekali."
+ },
+ "normal|Saya senang.": {
+  "file": "saya-senang-normal-0c28c8d1.mp3",
+  "kecepatan": "normal",
+  "lama": 1291,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Saya senang."
  },
  "normal|Saya sudah kenyang.": {
   "file": "saya-sudah-kenyang-normal-3307ebb0.mp3",
@@ -3007,6 +3079,14 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Vitamin"
  },
+ "normal|Voli": {
+  "file": "voli-normal-66c3f333.mp3",
+  "kecepatan": "normal",
+  "lama": 870,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Voli"
+ },
  "normal|W": {
   "file": "w-normal-865bdbd3.mp3",
   "kecepatan": "normal",
@@ -3246,6 +3326,14 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "Film"
+ },
+ "pelan|Flamingo": {
+  "file": "flamingo-pelan-0b7e14bc.mp3",
+  "kecepatan": "pelan",
+  "lama": 1625,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Flamingo"
  },
  "pelan|Foto": {
   "file": "foto-pelan-5a813509.mp3",
@@ -3622,6 +3710,14 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "Vitamin"
+ },
+ "pelan|Voli": {
+  "file": "voli-pelan-9c0617ac.mp3",
+  "kecepatan": "pelan",
+  "lama": 1333,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Voli"
  },
  "pelan|W": {
   "file": "w-pelan-1e54484a.mp3",
