@@ -84,9 +84,10 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
-        // Ikuti ukuran huruf sistem, tapi batasi agar tata letak anak tetap rapi.
+        // Ikuti ukuran huruf sistem, tapi batasi (maks 110%) agar gambar tangan
+        // dan wajah mulut tetap muat satu layar.
         float skala = getResources().getConfiguration().fontScale;
-        s.setTextZoom(Math.max(85, Math.min(130, Math.round(skala * 100))));
+        s.setTextZoom(Math.max(90, Math.min(110, Math.round(skala * 100))));
 
         web.setWebViewClient(new KlienWeb());
         web.setWebChromeClient(new KlienChrome());
