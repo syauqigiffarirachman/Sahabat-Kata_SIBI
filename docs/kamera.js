@@ -7,6 +7,7 @@
 import { ucapkan, diam, bisaDengar, dengar } from "./suara.js";
 import { gbr } from "./gambar.js";
 import { kunci, token, judul as judulKata, saranKata, saranKalimat, rapikan } from "./kosakata.js";
+import { PengenalKalimat } from "./kalimat.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const getar = (ms) => {
@@ -299,6 +300,10 @@ const IKON = {
 
 function subKamera(el, alat) {
   const daftarKamera = Object.entries(alat.K.kataKamera || {});
+  // kalimat perkenalan (sama dengan Kamus > Kalimat); dikenali bila pola dari video guru sudah ada
+  const templat = (alat.K.templatKalimat && alat.K.templatKalimat.kalimat) || [];
+  const adaPola = new Set(templat.map((t) => t.nama));
+  const kalimatKamus = alat.K.kamusKalimat || [];
   el.innerHTML = `
     <div class="segmen" role="group" aria-label="Mode">
       <button type="button" data-mode="huruf" aria-pressed="true">🔤 Eja huruf</button>
@@ -320,6 +325,12 @@ function subKamera(el, alat) {
       <button type="button" class="btn" id="bersih">${IKON.bersih}Bersihkan</button>
       <button type="button" class="btn utama" id="ucap">${IKON.suara}Suarakan</button>
     </div>
+    <details class="isyarat daftar-kamera" open>
+      <summary>Kalimat perkenalan</summary>
+      ${kalimatKamus.map(([teks, nama]) => `<div class="kk-baris kk-kalimat"><span aria-hidden="true">🙋</span><div><b>${esc(teks)}</b>
+        ${adaPola.has(nama) ? '<small class="siap">✔ siap dikenali</small><br>Lakukan isyaratnya seperti video guru di Kamus › Kalimat.'
+          : '<small>⏳ menunggu video guru</small><br>Kamera bisa mengenali kalimat ini setelah video guru dimasukkan.'}</div></div>`).join("")}
+    </details>
     <details class="isyarat daftar-kamera">
       <summary>${daftarKamera.length} isyarat kata yang dikenali kamera</summary>
       ${daftarKamera.map(([k, v]) => `<div class="kk-baris"><span>${v.emoji}</span><div><b>${esc(judulKata(k))}</b>
@@ -334,7 +345,7 @@ function subKamera(el, alat) {
   };
   const s = {
     mode: "huruf", depan: true, aktif: false, stream: null, raf: 0, terakhir: 0, prob: null, teks: "",
-    huruf: new PenstabilHuruf(), kata: new PenstabilKata(), model: null, det: null,
+    huruf: new PenstabilHuruf(), kata: new PenstabilKata(), kal: new PengenalKalimat(templat), model: null, det: null,
   };
   const layar = $("#layar", el), teksEl = $("#teks", el), btnMulai = $("#mulai", el);
   let video = null, kanvas = null, ctx = null, tebakan = null;
@@ -425,7 +436,7 @@ function subKamera(el, alat) {
     const lm = res.landmarks && res.landmarks[0];
     if (lm) gambar(lm, vw, vh);
     if (s.mode === "huruf") prosesHuruf(lm, vw, vh, now);
-    else prosesKata(lm, vw, vh);
+    else prosesKata(lm, vw, vh, now);
   }
 
   function gambar(lm, w, h) {
@@ -456,23 +467,30 @@ function subKamera(el, alat) {
     tebakan.querySelector(".tahan i").style.width = `${Math.round(s.huruf.kemajuan(now) * 100)}%`;
   }
 
-  function prosesKata(lm, vw, vh) {
+  function prosesKata(lm, vw, vh, now) {
     let f = null, g = null;
     if (lm) {
       f = fitur(lm, vw, vh, s.model.rasio_latih);
       // pergelangan di gambar (dicerminkan seperti fitur) + panjang telapak sebagai skala
       g = [1 - lm[0].x, lm[0].y, Math.hypot(lm[9].x - lm[0].x, lm[9].y - lm[0].y)];
     }
-    const hasil = s.kata.update(f, g);
+    const kal = s.kal.update(lm, vw, vh, now);
+    const hasil = kal || s.kata.update(f, g);
     const b = tebakan.querySelector("b");
-    if (hasil) {
+    if (kal) {
+      // kalimat dari pola guru: tulis apa adanya, lalu mulai ulang pengenal kata agar tidak ganda
+      tambahKata(kal[0]); tulis(); getar(60);
+      s.kata = new PenstabilKata();
+      b.textContent = `🙋 ${kal[0]}`;
+    } else if (hasil) {
       tambahKata(hasil[0]); tulis(); getar(40);
       const info = alat.K.kataKamera[hasil[0]];
       b.textContent = `${info ? info.emoji + " " : ""}${hasil[0]}`;
     } else if (!lm) b.textContent = "–";
     b.classList.toggle("kata", b.textContent.length > 2);
     tebakan.querySelector("small").textContent = lm ? "isyaratkan kata" : "tunjukkan tangan";
-    tebakan.querySelector(".tahan i").style.width = `${Math.round((s.kata.frames.length / 20) * 100)}%`;
+    const isi = Math.max(s.kata.frames.length / 20, s.kal.kemajuan());
+    tebakan.querySelector(".tahan i").style.width = `${Math.round(Math.min(1, isi) * 100)}%`;
   }
 
   btnMulai.onclick = () => (s.aktif ? berhenti() : mulai());
@@ -483,6 +501,7 @@ function subKamera(el, alat) {
     el.querySelectorAll("[data-mode]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     s.huruf.reset();
     s.kata = new PenstabilKata();
+    s.kal = new PengenalKalimat(templat);
     tulis();
   });
   $("#saran-kata", el).addEventListener("click", (e) => {

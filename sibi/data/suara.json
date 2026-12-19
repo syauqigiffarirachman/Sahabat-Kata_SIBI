@@ -39,6 +39,14 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Air"
  },
+ "normal|Alamat saya": {
+  "file": "alamat-saya-normal-3132ee86.mp3",
+  "kecepatan": "normal",
+  "lama": 1318,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Alamat saya"
+ },
  "normal|Ambulans": {
   "file": "ambulans-normal-c332e7f8.mp3",
   "kecepatan": "normal",
@@ -1023,6 +1031,14 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Hitam"
  },
+ "normal|Hobi saya": {
+  "file": "hobi-saya-normal-fd81dc8d.mp3",
+  "kecepatan": "normal",
+  "lama": 1264,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Hobi saya"
+ },
  "normal|Hujan": {
   "file": "hujan-normal-4bed0c79.mp3",
   "kecepatan": "normal",
@@ -1342,6 +1358,14 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "Kelas"
+ },
+ "normal|Kelas saya": {
+  "file": "kelas-saya-normal-55b7f30b.mp3",
+  "kecepatan": "normal",
+  "lama": 1060,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Kelas saya"
  },
  "normal|Kelinci": {
   "file": "kelinci-normal-4918d94d.mp3",
@@ -1910,6 +1934,14 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "Nama"
+ },
+ "normal|Nama saya": {
+  "file": "nama-saya-normal-f941af4b.mp3",
+  "kecepatan": "normal",
+  "lama": 1196,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Nama saya"
  },
  "normal|Nanas": {
   "file": "nanas-normal-bc04efa8.mp3",

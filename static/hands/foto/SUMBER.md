@@ -17,7 +17,9 @@ Acuan benar/salah: Kamus SIBI Kemendikdasmen, https://pkplk.kemendikdasmen.go.id
 - **G** — dibuat dari foto Q yang diputar 90° (di SIBI, Q = bentuk G menghadap ke bawah).
 - **J** — foto I + panah lengkung (di SIBI, J = bentuk I yang kelingkingnya diayun).
 - **Z** — foto Z (telunjuk tegak) + jejak huruf Z berpanah.
-- **T** — bentuk SIBI (ibu jari tegak, telunjuk menutup ujungnya) belum ada fotonya.
-  Pasang foto sendiri dengan `python tools/olah_foto.py foto_T.jpg T`.
+- **T** — bentuk SIBI (ibu jari tegak, telunjuk menekuk menutup ujungnya, jari lain mengepal).
+  Foto dibuat dengan Canva AI (19 Des 2026), dicek bentuknya dengan Kamus SIBI, lalu diolah
+  `tools/olah_foto.py`. Foto T ASL lama disimpan di `asli/T.webp`. Bila guru punya foto T
+  sendiri, ganti dengan `python tools/olah_foto.py foto_T.jpg T`.
 
 G, J, Z dibuat oleh `python tools/foto_sibi.py`; foto ASL aslinya ada di `asli/`.

@@ -315,12 +315,24 @@ KAMUS = {
 # Kalimat sehari-hari di kamus HP: fokus pada VIDEO orang asli memperagakan isyarat SIBI
 # (static/video_kalimat/<nama>.mp4, direkam guru/tim), plus suara. Bila videonya belum ada,
 # aplikasi menampilkan maskot "video sedang disiapkan". Lihat PANDUAN_REKAM.md.
-KAMUS_KALIMAT = [
+KAMUS_KALIMAT = [  # kalimat perkenalan diri yang sering dipakai anak di kelas
+    ("Nama saya", "nama_saya"),
+    ("Alamat saya", "alamat_saya"),
+    ("Hobi saya", "hobi_saya"),
+    ("Kelas saya", "kelas_saya"),
     ("Terima kasih", "terima_kasih"),
-    ("Sama-sama", "sama_sama"),
-    ("Tolong", "tolong"),
-    ("Saya mau makan.", "mau_makan"),
-    ("Saya mau minum.", "mau_minum"),
+]
+
+# Kalimat kuis HP: setiap kalimat punya FOTO Kamus yang menggambarkannya persis
+# (static/foto_kamus/<foto>.webp), dan satu kata kunci (kata yang berganti antar-kalimat
+# sepola). (kalimat, foto, kata_kunci). Pola sama ("Saya ...", "Ini ... saya.") sengaja dipakai
+# agar pilihan jawaban mirip dan anak harus membaca kata kuncinya, bukan menebak dari awal.
+KUIS_KALIMAT = [
+    *[(f"Saya {k}.", k, k) for k in ("senang", "sedih", "marah", "takut", "sakit", "ngantuk", "lapar", "haus")],
+    *[(f"Ini {k} saya.", k, k) for k in ("ayah", "ibu", "kakak", "adik", "kakek", "nenek", "keluarga")],
+    *[(f"Ini {k} saya.", k, k) for k in ("mata", "telinga", "hidung", "mulut", "gigi", "tangan", "kaki")],
+    *[(f"Ini {k}.", k, k) for k in ("kucing", "ayam", "ikan", "burung", "bebek", "kambing", "sapi", "kelinci")],
+    *[(f"Saya suka {k}.", k, k) for k in ("apel", "pisang", "jeruk", "mangga", "semangka", "wortel", "tomat", "jagung")],
 ]
 
 # Isyarat sederhana yang dikenali kamera di mode "Isyarat kata" (sibi/core/classifier_word.py

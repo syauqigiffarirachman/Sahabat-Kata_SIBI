@@ -6,7 +6,7 @@ Foto Kamus berukuran 400x400 px (WebP), dipotong persegi dari sumber di bawah.
 
 Dibuat untuk aplikasi ini lewat Canva AI. Orangnya bukan orang sungguhan, jadi tidak ada model yang dikenali.
 
-ayah, ibu, kakak, adik, kakek, nenek, keluarga, senang, sedih, marah, takut, sakit, ngantuk, lapar, haus, gigi, kepala, rambut, hidung (potongan foto kepala), mulut (potongan foto kepala)
+ayah, ibu, kakak, adik, kakek, nenek, keluarga, senang, sedih, marah, takut, sakit, ngantuk, lapar, haus, gigi, kepala, rambut, hidung, mulut (potongan foto bibir tertutup static/bibir/diam.webp, juga Canva AI)
 
 ## Foto berlisensi bebas (Wikimedia Commons / Openverse)
 

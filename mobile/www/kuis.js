@@ -1,28 +1,21 @@
-// Kuis bertingkat (masukan guru SLB):
-// - jumlah soal dibatasi per sesi dan diacak setiap kali main, tanpa soal kembar;
-// - semua soal diambil dari kamus (kosakata + kalimat), opsi jawaban satu kategori
-//   dengan jawabannya agar tetap sesuai konteks;
-// - selesai sesi: skor, bintang, animasi sesuai skor, bunyi, dan getar;
-// - level: Huruf -> Kata -> Seret isyarat -> Kalimat (dibuka setelah lulus level sebelumnya).
-import { gbr } from "./gambar.js";
+// Kuis bertingkat untuk anak SD Tuli: Huruf -> Kata -> Seret isyarat -> Kalimat.
+// Revisi 19 Des 2026 (user): soal dibuat VISUAL dengan sedikit tulisan.
+// - tidak ada kalimat perintah ("Huruf apa ini?"): gambar besar di atas, panah, lalu pilihan;
+//   soal pertama tiap jenis diberi lingkaran berdenyut yang menunjukkan cara menjawab;
+// - semua gambar foto asli (foto Kamus + foto tangan SIBI), tanpa emoji;
+// - pilihan jawaban dibuat mirip agar tidak mudah ditebak (lihat kuis_soal.js).
+// Selesai sesi: skor, bintang, maskot, bunyi, getar, ulasan soal salah.
+import { LEVEL, buatSoal as buat, siapkanData, acak } from "./kuis_soal.js";
 
 export const LULUS = 70; // skor minimal untuk "lulus" satu sesi
 
-// syarat buka: { level, kali } = lulus level itu sebanyak `kali` sesi
-const LEVEL = [
-  { id: "huruf", judul: "Kuis Huruf", ikon: "🔤", soal: 10, ket: "Tebak huruf, pilih tangan, dan huruf awal benda." },
-  { id: "kata", judul: "Kuis Kata", ikon: "🖼️", soal: 15, ket: "Cocokkan isyarat, gambar, dan tulisan kata.", syarat: { level: "huruf", kali: 1 } },
-  { id: "seret", judul: "Seret Isyarat", ikon: "✋", soal: 8, ket: "Seret gambar tangan SIBI sesuai gambar.", syarat: { level: "kata", kali: 1 } },
-  { id: "kalimat", judul: "Kuis Kalimat", ikon: "💬", soal: 10, ket: "Lengkapi, susun, dan cocokkan kalimat dengan gambar.", syarat: { level: "kata", kali: 3 } },
-];
-
-const acak = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-const pecah = (k) => k.replace(/[.,?!]/g, "").split(/\s+/).filter(Boolean);
 const bintang = (skor) => (skor >= 90 ? 3 : skor >= LULUS ? 2 : skor >= 50 ? 1 : 0);
+const fk = (f) => `foto_kamus/${f}.webp`;
 
 let A = null;   // alat dari app.js
 let el = null;  // wadah halaman
 let sesi = null;
+let D = null;   // data soal (dari konten)
 
 // ------------------------------------------------------------ progres (disimpan)
 function progres() {
@@ -34,83 +27,16 @@ function terbuka(L, p) {
   return !L.syarat || p[L.syarat.level].lulus >= L.syarat.kali;
 }
 
-// ------------------------------------------------------------ bank soal (semua dari kamus)
-function bankKata() {
-  // kata bergambar konkret (bukan kata bantu/sapaan yang maknanya abstrak), satu kata,
-  // 3-8 huruf: enak dieja di layar HP
-  return A.K.kosakata.filter(([k, , kat]) => kat !== A.K.kataBantu && kat !== "Sapaan" && /^[A-Za-z]{3,8}$/.test(k));
-}
-function sekategori(item, bank, n) {
-  const [k, , kat] = item;
-  let lain = acak(bank.filter((x) => x[2] === kat && x[0] !== k));
-  if (lain.length < n) lain = lain.concat(acak(bank.filter((x) => x[2] !== kat && x[0] !== k)));
-  return lain.slice(0, n);
-}
-
-// Urutan jenis soal satu sesi: semua jenis muncul bergiliran, urutannya diacak.
-function giliran(jenis, n) {
-  const out = [];
-  while (out.length < n) out.push(...acak(jenis));
-  return out.slice(0, n);
-}
-
-function buatSoal(id, n) {
-  if (id === "huruf") {
-    // 3 jenis: tangan -> huruf, huruf -> tangan, gambar benda -> huruf awal (nyambung ke fitur Eja)
-    const semua = A.K.huruf.map((x) => x.h);
-    const urut = giliran(["huruf", "tangan", "awal"], n);
-    return acak(semua).slice(0, n).map((h, i) => {
-      const pilihan = acak([h, ...acak(semua.filter((x) => x !== h)).slice(0, 3)]);
-      const contoh = (A.K.contoh[h] || [])[0];
-      if (urut[i] === "awal" && contoh) return { jenis: "awal", benar: h, contoh, pilihan };
-      return { jenis: urut[i] === "awal" ? "huruf" : urut[i], benar: h, pilihan };
+function data() {
+  if (!D) {
+    D = siapkanData({
+      huruf: A.K.huruf.map((x) => x.h),
+      kamus: A.K.kamus,
+      kataLain: Object.values(A.K.contoh).flat().map((x) => x[0]),
+      kalimat: A.K.kuisKalimat,
     });
   }
-  if (id === "kata") {
-    // 3 jenis: isyarat -> gambar, gambar -> isyarat, tulisan -> gambar (paham makna kata)
-    const bank = bankKata();
-    const urut = giliran(["isyarat", "gambar", "baca"], n);
-    return acak(bank).slice(0, n).map((item, i) => ({
-      jenis: urut[i], item, benar: item[0], pilihan: acak([item, ...sekategori(item, bank, 3)]),
-    }));
-  }
-  if (id === "seret") {
-    const bank = bankKata().filter(([k]) => k.length <= 5);
-    return acak(bank).slice(0, n).map((item) => {
-      const huruf = [...item[0].toUpperCase()];
-      const pengecoh = acak(A.K.huruf.map((x) => x.h).filter((h) => !huruf.includes(h))).slice(0, 2);
-      return { jenis: "seret", item, benar: item[0], huruf, kepingan: acak([...huruf, ...pengecoh].map((h, i) => ({ h, i }))), isi: [] };
-    });
-  }
-  // kalimat: 3 jenis: lengkapi, susun, gambar situasi -> pilih kalimat yang cocok
-  const kamus = new Map(A.K.kosakata.map((x) => [A.kunci(x[0]), x]));
-  const bank = A.K.kosakata.filter(([k]) => /^[A-Za-z]{2,8}$/.test(k));
-  const urut = giliran(["lengkapi", "susun", "cocok"], n);
-  return acak(A.K.kalimat).slice(0, n).map(([kalimat, g], i) => {
-    const kata = pecah(kalimat);
-    if (urut[i] === "lengkapi") {
-      // kata yang dihilangkan: kata bermakna (bukan kata bantu) bila ada
-      const calon = kata.map((t, j) => j).filter((j) => { const x = kamus.get(A.kunci(kata[j])); return x && x[2] !== A.K.kataBantu; });
-      const j = calon.length ? calon[Math.floor(Math.random() * calon.length)] : kata.length - 1;
-      const item = kamus.get(A.kunci(kata[j])) || [kata[j], "", ""];
-      // opsi ditulis dengan huruf besar/kecil yang sama dengan jawabannya (agar tidak jadi petunjuk)
-      const kecil = kata[j] === kata[j].toLowerCase();
-      const lain = sekategori(item, bank.filter((x) => !kata.some((t) => A.kunci(t) === A.kunci(x[0]))), 3)
-        .map((x) => (kecil ? x[0].toLowerCase() : x[0]));
-      return { jenis: "lengkapi", kalimat, g, kata, j, benar: kata[j], pilihan: acak([kata[j], ...lain]) };
-    }
-    if (urut[i] === "cocok") {
-      // pengecoh: kalimat lain bergambar beda, utamakan yang awalnya sama ("Saya ...") agar anak
-      // harus memahami isi kalimat, bukan sekadar kata pertama
-      const lain = A.K.kalimat.filter(([k, gg]) => k !== kalimat && gg !== g);
-      const mirip = acak(lain.filter(([k]) => pecah(k)[0] === kata[0]));
-      const pengecoh = [...mirip, ...acak(lain.filter((x) => !mirip.includes(x)))].slice(0, 2).map((x) => x[0]);
-      return { jenis: "cocok", kalimat, g, kata, benar: kalimat, pilihan: acak([kalimat, ...pengecoh]) };
-    }
-    let urutan = kata.map((_, j) => j), ac = acak(urutan);
-    while (kata.length > 1 && ac.join() === urutan.join()) ac = acak(urutan);
-    return { jenis: "susun", kalimat, g, kata, acak: ac, susun: [], benar: kata.join(" ") };
-  });
+  return D;
 }
 
 // ------------------------------------------------------------ bunyi & getar (tanpa file)
@@ -162,19 +88,18 @@ function menu() {
   el.innerHTML = `
     <div class="kuis-menu">
       <div class="sapa"><img src="maskot/lebah-kuncir.webp" alt="" width="84" height="83" aria-hidden="true">
-        <p>Ayo main kuis! Kumpulkan bintang dan buka level baru.</p></div>
-      <div class="ringkas"><span>⭐ ${LEVEL.reduce((s, L) => s + bintang(p[L.id].terbaik), 0)} / ${LEVEL.length * 3} bintang</span>
-        <span>🔓 Level ${LEVEL.filter((L) => terbuka(L, p)).length} / ${LEVEL.length}</span></div>
-      <p class="kecil" style="text-align:center;margin:0 0 6px">Selesaikan level untuk membuka level berikutnya. Lulus = skor ${LULUS} ke atas.</p>
+        <p>Ayo main kuis!</p></div>
+      <div class="ringkas"><span>⭐ ${LEVEL.reduce((s, L) => s + bintang(p[L.id].terbaik), 0)} / ${LEVEL.length * 3}</span>
+        <span>🔓 ${LEVEL.filter((L) => terbuka(L, p)).length} / ${LEVEL.length}</span></div>
       ${LEVEL.map((L, i) => {
         const pr = p[L.id], buka = terbuka(L, p);
-        const syarat = L.syarat ? LEVEL.find((x) => x.id === L.syarat.level) : null;
-        const kunciTeks = syarat ? `🔒 Lulus ${syarat.judul} ${L.syarat.kali}× (${Math.min(p[syarat.id].lulus, L.syarat.kali)}/${L.syarat.kali})` : "";
+        const sy = L.syarat ? LEVEL.find((x) => x.id === L.syarat.level) : null;
+        const kunci = sy ? `<span class="lv-kunci">🔒 <img src="${sy.foto}" alt="${sy.judul}"> ${Math.min(p[sy.id].lulus, L.syarat.kali)}/${L.syarat.kali}</span>` : "";
         return `<button type="button" class="level ${buka ? "" : "terkunci"}" data-level="${L.id}" ${buka ? "" : "disabled"}>
           <span class="lv-no">${i + 1}</span>
-          <span class="lv-ikon" aria-hidden="true">${buka ? L.ikon : "🔒"}</span>
-          <span class="lv-teks"><b>${L.judul}</b><small>${buka ? `${L.soal} soal · ${L.ket}` : kunciTeks}</small></span>
-          <span class="lv-bintang" aria-label="${bintang(pr.terbaik)} bintang">${"★".repeat(bintang(pr.terbaik))}${"☆".repeat(3 - bintang(pr.terbaik))}<small>${pr.main ? `terbaik ${pr.terbaik}` : "belum main"}</small></span>
+          <span class="lv-foto" aria-hidden="true"><img src="${L.foto}" alt=""></span>
+          <span class="lv-teks"><b>${L.judul}</b>${buka ? "" : kunci}</span>
+          <span class="lv-bintang" aria-label="${bintang(pr.terbaik)} bintang">${"★".repeat(bintang(pr.terbaik))}${"☆".repeat(3 - bintang(pr.terbaik))}</span>
         </button>`;
       }).join("")}
     </div>`;
@@ -185,118 +110,141 @@ function menu() {
 }
 
 function sesiBaru(L, soal, latihan = false) {
-  sesi = { L, soal, no: 0, benar: 0, jawab: null, riwayat: [], beruntun: 0, maksBeruntun: 0, latihan };
+  sesi = { L, soal, no: 0, benar: 0, jawab: null, riwayat: [], beruntun: 0, maksBeruntun: 0, latihan, lihat: new Set() };
   tampilSoal();
   window.scrollTo(0, 0);
 }
 
 // Latihan ulang soal yang salah: salinan bersih dari soalnya, tidak dihitung ke level.
 function latihSalah(daftar) {
-  const soal = acak(daftar.map(({ q }) => ({ ...q, susun: [], isi: [], acak: q.acak && acak(q.acak) })));
+  const soal = acak(daftar.map(({ q }) => ({ ...q, susun: [], isi: [] })));
   sesiBaru(sesi.L, soal, true);
 }
 
 function mulaiSesi(id) {
   const L = LEVEL.find((x) => x.id === id);
-  sesiBaru(L, buatSoal(id, L.soal));
+  sesiBaru(L, buat(id, L.soal, data()));
   A.simpan.taruh("jenisKuis", id);
 }
 
 // ------------------------------------------------------------ layar: soal
 function kepala() {
-  const { L, no, soal, benar } = sesi;
+  const { L, no, soal } = sesi;
   return `<div class="sesi-atas">
       <button type="button" class="btn kecil-btn" id="keluar" aria-label="Keluar dari kuis">✕</button>
-      <div class="sesi-info"><b>${L.ikon} ${L.judul}${sesi.latihan ? " · latihan" : ""}</b><span>Soal ${no + 1} / ${soal.length} · Benar ${benar}</span></div>
-    </div>
-    <div class="kemajuan" aria-hidden="true"><i style="width:${(no / soal.length) * 100}%"></i></div>`;
+      <img class="sesi-foto" src="${L.foto}" alt="${L.judul}${sesi.latihan ? " (latihan)" : ""}">
+      <div class="kemajuan" aria-hidden="true"><i style="width:${(no / soal.length) * 100}%"></i></div>
+      <b class="sesi-no">${no + 1}/${soal.length}</b>
+    </div>`;
 }
 
+const tangan = (h, kelas = "") => `<img class="${kelas}" src="${A.foto(h)}" alt="Isyarat huruf" draggable="false">`;
+const foto = (f, kelas = "") => `<img class="${kelas}" src="${fk(f)}" alt="" draggable="false">`;
+const panah = '<div class="panah-soal" aria-hidden="true">▼</div>';
 // kata dengan huruf pertamanya dibulatkan (sama seperti fitur Eja)
 const bulatAwal = (kata) => `<span class="bulat">${A.esc(kata[0])}</span>${A.esc(kata.slice(1))}`;
 
-function tombolOpsi(q, daftar) {
-  return daftar.map(([label, nilai]) => {
-    let kelas = "btn";
-    if (sesi.jawab != null) { if (nilai === q.benar) kelas += " benar"; else if (nilai === sesi.jawab) kelas += " salah"; }
-    return `<button type="button" class="${kelas}" data-j="${A.esc(nilai)}" ${sesi.jawab != null ? "disabled" : ""}>${label}</button>`;
-  }).join("");
+function tombolOpsi(q, daftar, kelas) {
+  return `<div class="pilihan ${kelas}">${daftar.map(([isi, nilai, label]) => {
+    let k = "btn";
+    if (sesi.jawab != null) { if (nilai === q.benar) k += " benar"; else if (nilai === sesi.jawab) k += " salah"; }
+    return `<button type="button" class="${k}" data-j="${A.esc(nilai)}" ${label ? `aria-label="${A.esc(label)}"` : ""} ${sesi.jawab != null ? "disabled" : ""}>${isi}</button>`;
+  }).join("")}</div>`;
 }
 
 function tampilSoal() {
   const q = sesi.soal[sesi.no];
+  const sudah = sesi.jawab != null;
   let badan = "";
-  if (q.jenis === "huruf") {
-    badan = `<h3 class="tanya">Huruf apa ini?</h3>
-      <div class="kotak-tangan soal"><img src="${A.foto(q.benar)}" alt="Tebak bentuk tangan ini" width="300" height="300"></div>
-      <div class="pilihan">${tombolOpsi(q, q.pilihan.map((h) => [h, h]))}</div>`;
-  } else if (q.jenis === "tangan") {
-    badan = `<h3 class="tanya">Mana isyarat tangan huruf ini?</h3>
-      <div class="huruf-soal">${q.benar}</div>
-      <div class="pilihan foto-opsi">${tombolOpsi(q, q.pilihan.map((h) => [`<img src="${A.foto(h)}" alt="Pilihan isyarat" draggable="false">`, h]))}</div>`;
-  } else if (q.jenis === "awal") {
-    const kata = sesi.jawab != null ? `<div class="eja-kata">${bulatAwal(q.contoh[0])}</div>` : "";
-    badan = `<h3 class="tanya">Benda ini diawali huruf apa?</h3>
-      <div class="gambar-soal">${gbr(q.contoh[1], "besar")}</div>${kata}
-      <div class="pilihan">${tombolOpsi(q, q.pilihan.map((h) => [h, h]))}</div>`;
-  } else if (q.jenis === "baca") {
-    badan = `<h3 class="tanya">Gambar mana yang sesuai kata ini?</h3>
-      <div class="kata-soal">${A.esc(q.benar)}</div>
-      <div class="pilihan gambar-opsi">${tombolOpsi(q, q.pilihan.map(([k, g]) => [gbr(g, "kartu") || "", k]))}</div>`;
-  } else if (q.jenis === "cocok") {
-    badan = `<h3 class="tanya">Kalimat mana yang sesuai gambar ini?</h3>
-      <div class="gambar-soal">${gbr(q.g, "besar")}</div>
-      <div class="pilihan kalimat-opsi">${tombolOpsi(q, q.pilihan.map((k) => [A.esc(k), k]))}</div>`;
-  } else if (q.jenis === "isyarat") {
-    badan = `<h3 class="tanya">Kata apa ini? Baca isyarat hurufnya.</h3>
-      ${A.strip(q.benar, 60, false)}
-      <div class="pilihan kata">${tombolOpsi(q, q.pilihan.map(([k, g]) => [`<span class="em">${gbr(g, "kecil")}</span>${A.esc(k)}`, k]))}</div>`;
-  } else if (q.jenis === "gambar") {
-    badan = `<h3 class="tanya">Isyarat mana yang sesuai gambar ini?</h3>
-      <div class="gambar-soal">${gbr(q.item[1], "besar")}</div>
-      <div class="pilihan isyarat-opsi">${tombolOpsi(q, q.pilihan.map(([k]) => [A.strip(k, 34, false), k]))}</div>`;
-  } else if (q.jenis === "seret") {
-    badan = soalSeret(q);
-  } else if (q.jenis === "lengkapi") {
-    const kal = q.kata.map((t, j) => (j === q.j && sesi.jawab == null ? "<u>?</u>" : A.esc(t))).join(" ");
-    badan = `<h3 class="tanya">Lengkapi kalimatnya!</h3>
-      <div class="soal-kalimat"><span class="em">${gbr(q.g, "kecil")}</span>${kal}</div>
-      <p class="kecil" style="text-align:center;margin:0">Isyarat kata yang hilang:</p>
-      ${A.strip(q.benar, 52, false)}
-      <div class="pilihan kata">${tombolOpsi(q, q.pilihan.map((k) => [A.esc(k), k]))}</div>`;
-  } else {
-    const tersusun = q.susun.map((j) => q.kata[j]).join(" ");
-    badan = `<h3 class="tanya">Susun kalimatnya!</h3>
-      <div class="soal-kalimat"><span class="em">${gbr(q.g, "kecil")}</span></div>
-      <p class="kecil" style="text-align:center;margin:0">Baca isyarat tiap kata, lalu tekan kata sesuai urutan.</p>
-      ${q.kata.map((t) => A.strip(t, 38, false)).join('<div class="pemisah-kata"></div>')}
-      <div class="susun">${A.esc(tersusun) || "…"}</div>
-      <div class="susun-pilihan">${q.acak.map((j) => `<button type="button" class="btn" data-s="${j}" ${sesi.jawab != null || q.susun.includes(j) ? "disabled" : ""}>${A.esc(q.kata[j])}</button>`).join("")}</div>
-      ${q.susun.length && sesi.jawab == null ? '<button type="button" class="btn lebar" id="ulang" style="margin-top:8px">↺ Ulangi susunan</button>' : ""}`;
+  switch (q.jenis) {
+    case "tangan": // foto tangan -> huruf
+      badan = `<div class="stim"><div class="kotak-tangan soal">${tangan(q.benar)}</div></div>${panah}
+        ${tombolOpsi(q, q.pilihan.map((h) => [h, h]), "huruf-opsi")}`;
+      break;
+    case "pilihTangan": // huruf -> foto tangan
+      badan = `<div class="stim"><div class="huruf-soal">${q.benar}</div></div>${panah}
+        ${tombolOpsi(q, q.pilihan.map((h) => [tangan(h), h, "Isyarat huruf"]), "foto-opsi")}`;
+      break;
+    case "awal": // foto benda -> isyarat huruf pertamanya
+      badan = `<div class="stim">${foto(q.foto, "foto-soal")}
+          <div class="eja-kata">${sudah ? bulatAwal(q.kata.toUpperCase()) : `<span class="bulat">?</span>${"•".repeat(q.kata.length - 1)}`}</div></div>${panah}
+        ${tombolOpsi(q, q.pilihan.map((h) => [tangan(h), h, "Isyarat huruf"]), "foto-opsi")}`;
+      break;
+    case "fotoKata": // foto -> tulisan kata
+      badan = `<div class="stim">${foto(q.foto, "foto-soal")}</div>${panah}
+        ${tombolOpsi(q, q.pilihan.map((k) => [A.esc(k.toUpperCase()), k]), "kata-opsi")}`;
+      break;
+    case "kataFoto": // tulisan kata -> foto
+      badan = `<div class="stim"><div class="kata-soal">${A.esc(q.kata.toUpperCase())}</div></div>${panah}
+        ${tombolOpsi(q, q.pilihan.map(([k, f]) => [foto(f), k, "Foto"]), "gambar-opsi")}`;
+      break;
+    case "isyaratFoto": // ejaan isyarat -> foto
+      badan = `<div class="stim">${A.strip(q.kata, 46, false)}</div>${panah}
+        ${tombolOpsi(q, q.pilihan.map(([k, f]) => [foto(f), k, "Foto"]), "gambar-opsi")}`;
+      break;
+    case "seret":
+      badan = soalSeret(q);
+      break;
+    case "cocok": // foto -> kalimat
+      badan = `<div class="stim">${foto(q.foto, "foto-soal")}</div>${panah}
+        ${tombolOpsi(q, q.pilihan.map((k) => [A.esc(k), k]), "kalimat-opsi")}`;
+      break;
+    case "lengkapi": { // foto + kalimat berlubang -> kata
+      const kal = q.kata.map((t, j) => (j === q.j ? (sudah ? `<b class="isi">${A.esc(t)}</b>` : "<u>?</u>") : A.esc(t))).join(" ");
+      badan = `<div class="stim">${foto(q.foto, "foto-soal")}<div class="soal-kalimat">${kal}</div></div>${panah}
+        ${tombolOpsi(q, q.pilihan.map((k) => [A.esc(k), k]), "kata-opsi")}`;
+      break;
+    }
+    default: { // susun: foto -> susun kata (ada 1 kata pengecoh)
+      const kotak = q.kata.map((_, i) => {
+        const j = q.susun[i];
+        return `<span class="slot-kata ${j != null ? "terisi" : ""}">${j != null ? A.esc(q.keping[j]) : ""}</span>`;
+      }).join("");
+      badan = `<div class="stim">${foto(q.foto, "foto-soal")}</div>
+        <div class="susun-baris">${kotak}</div>${panah}
+        <div class="susun-pilihan">${q.acak.map((j) => `<button type="button" class="btn" data-s="${j}" ${sudah || q.susun.includes(j) ? "disabled" : ""}>${A.esc(q.keping[j])}</button>`).join("")}</div>
+        ${q.susun.length && !sudah ? '<button type="button" class="btn lebar" id="ulang" aria-label="Ulangi" style="margin-top:8px">↺</button>' : ""}`;
+    }
   }
-  el.innerHTML = `${kepala()}${badan}<div id="umpan"></div>`;
+  el.innerHTML = `${kepala()}<div class="soal j-${q.jenis}" data-jenis="${q.jenis}">${badan}</div><div id="umpan"></div>`;
   el.querySelector("#keluar").onclick = menu; // keluar: sesi ini tidak dihitung
 
   el.querySelectorAll("button[data-j]").forEach((b) => { b.onclick = () => jawab(b.dataset.j); });
   el.querySelectorAll("button[data-s]").forEach((b) => {
     b.onclick = () => {
       q.susun.push(Number(b.dataset.s));
-      if (q.susun.length === q.kata.length) jawab(q.susun.map((j) => q.kata[j]).join(" "));
+      if (q.susun.length === q.kata.length) jawab(q.susun.map((j) => q.keping[j]).join(" "));
       else tampilSoal();
     };
   });
   const ulang = el.querySelector("#ulang");
   if (ulang) ulang.onclick = () => { q.susun = []; tampilSoal(); };
-  if (q.jenis === "seret" && sesi.jawab == null) pasangSeret(q);
-  if (sesi.jawab != null) umpan(q);
+  if (q.jenis === "seret" && !sudah) pasangSeret(q);
+  if (sudah) umpan(q);
+  else petunjuk(q);
+}
+
+// Petunjuk tanpa tulisan: lingkaran berdenyut di pilihan pertama (atau keping pertama untuk
+// seret/susun), hanya pada soal pertama tiap jenis di satu sesi dan sampai anak menyentuh layar.
+function petunjuk(q) {
+  if (sesi.lihat.has(q.jenis) || (q.susun && q.susun.length) || (q.isi && q.isi.some(Boolean))) return;
+  sesi.lihat.add(q.jenis);
+  const sasaran = el.querySelector(".pilihan button, .keping-wadah .keping, .susun-pilihan button");
+  if (!sasaran) return;
+  const t = document.createElement("span");
+  t.className = `tunjuk ${q.jenis === "seret" ? "seret" : ""}`;
+  t.setAttribute("aria-hidden", "true");
+  sasaran.appendChild(t);
+  const hapus = () => { t.remove(); el.removeEventListener("pointerdown", hapus); };
+  el.addEventListener("pointerdown", hapus);
 }
 
 function jawab(nilai) {
   if (sesi.jawab != null) return;
   const q = sesi.soal[sesi.no];
   sesi.jawab = nilai;
-  const ok = A.kunci(nilai) === A.kunci(q.benar) && nilai.split(" ").length === q.benar.split(" ").length;
-  sesi.ok = q.jenis === "susun" ? nilai === q.benar : ok;
+  sesi.ok = q.jenis === "susun" ? nilai === q.benar
+    : A.kunci(nilai) === A.kunci(q.benar) && nilai.split(" ").length === q.benar.split(" ").length;
   sesi.riwayat.push({ q, ok: sesi.ok });
   if (sesi.ok) {
     sesi.benar += 1;
@@ -304,22 +252,24 @@ function jawab(nilai) {
     sesi.maksBeruntun = Math.max(sesi.maksBeruntun, sesi.beruntun);
     if (sesi.beruntun >= 3) { nada([[660, 0.1], [880, 0.1], [1175, 0.22]]); getar([40, 40, 80]); } else bunyiBenar();
   } else { sesi.beruntun = 0; bunyiSalah(); }
-  if (q.jenis === "awal") A.ucapkan(q.contoh[0]);
-  else if (["huruf", "tangan"].includes(q.jenis)) { const info = A.K.hurufMap[q.benar]; A.ucapkan(info.suara || q.benar); }
-  else if (q.kalimat) A.ucapkan(q.kalimat);
-  else A.ucapkan(q.benar);
+  A.ucapkan(ulasSoal(q).dengar);
   tampilSoal();
 }
 
+// Umpan balik tanpa banyak tulisan: tanda ✔/✖ besar + kartu jawaban yang benar.
 function umpan(q) {
-  const ok = sesi.ok;
-  const jawaban = q.jenis === "awal" ? `huruf ${q.benar} (${gbr(q.contoh[1], "mini")} ${A.esc(q.contoh[0])})`
-    : ["huruf", "tangan"].includes(q.jenis) ? `huruf ${q.benar}`
-    : q.item ? `${gbr(q.item[1], "mini")} ${A.esc(q.benar)}` : `“${A.esc(q.kalimat)}”`;
-  const api = ok && sesi.beruntun >= 3 ? `<div class="beruntun">🔥 ${sesi.beruntun} benar beruntun!</div>` : "";
+  const ok = sesi.ok, u = ulasSoal(q);
+  const api = ok && sesi.beruntun >= 3 ? `<div class="beruntun">🔥 ${sesi.beruntun}</div>` : "";
   const terakhir = sesi.no === sesi.soal.length - 1;
-  $("#umpan", el).innerHTML = `<div class="umpan ${ok ? "ok" : "no"}">${ok ? `Hebat! Jawabannya ${jawaban} 🎉` : `Belum tepat. Jawabannya ${jawaban}`}</div>${api}
-    <button type="button" class="btn utama lebar" id="lanjut" style="margin-top:10px">${terakhir ? "Lihat skor 🏁" : "Soal berikutnya ▶"}</button>`;
+  $("#umpan", el).innerHTML = `<div class="umpan ${ok ? "ok" : "no"}">
+      <span class="tanda" aria-label="${ok ? "Benar" : "Belum tepat"}">${ok ? "✔" : "✖"}</span>
+      <span class="jawaban-gbr">${u.gambar}</span>
+      <span class="jawaban-isi"><b>${u.html}</b>${u.isyarat}</span>
+    </div>${api}
+    <button type="button" class="btn utama lebar lanjut" id="lanjut" aria-label="${terakhir ? "Lihat skor" : "Soal berikutnya"}">${terakhir ? "🏁" : "▶"}</button>`;
+  // kartu jawaban & tombol lanjut langsung terlihat tanpa harus menggulir
+  const lanjut = $("#lanjut", el);
+  requestAnimationFrame(() => { if (lanjut.isConnected) lanjut.scrollIntoView({ behavior: "smooth", block: "end" }); });
   $("#lanjut", el).onclick = () => {
     if (terakhir) return selesai();
     sesi.no += 1;
@@ -339,12 +289,11 @@ function soalSeret(q) {
   const dipakai = new Set(q.isi.filter(Boolean).map((k) => k.i));
   const kepingan = q.kepingan.map((k) => dipakai.has(k.i) ? `<div class="keping kosong"></div>`
     : `<button type="button" class="keping" data-k="${k.i}" aria-label="Gambar tangan"><img src="${A.foto(k.h)}" alt="" draggable="false"></button>`).join("");
-  return `<h3 class="tanya">Seret gambar tangan SIBI sesuai gambar ini!</h3>
-    <div class="gambar-soal">${gbr(q.item[1], "besar")}</div>
-    <p class="kecil" style="text-align:center;margin:0">${q.huruf.length} huruf. Seret (atau ketuk) tangan ke kotak secara berurutan.</p>
+  return `<div class="stim">${foto(q.foto, "foto-soal")}</div>
     <div class="slot-baris">${kotak}</div>
+    <div class="panah-soal naik" aria-hidden="true">▲</div>
     <div class="keping-wadah">${kepingan}</div>
-    ${q.isi.some(Boolean) && sesi.jawab == null ? '<button type="button" class="btn lebar" id="ulang-seret" style="margin-top:8px">↺ Kosongkan</button>' : ""}`;
+    ${q.isi.some(Boolean) && sesi.jawab == null ? '<button type="button" class="btn lebar" id="ulang-seret" aria-label="Kosongkan" style="margin-top:8px">↺</button>' : ""}`;
 }
 
 function taruh(q, ki, slot) {
@@ -368,6 +317,7 @@ function pasangSeret(q) {
       e.preventDefault();
       const r = b.getBoundingClientRect();
       const bayang = b.cloneNode(true);
+      bayang.querySelectorAll(".tunjuk").forEach((x) => x.remove());
       bayang.classList.add("melayang");
       bayang.style.width = `${r.width}px`;
       bayang.style.height = `${r.height}px`;
@@ -404,15 +354,21 @@ function slotDi(x, y) {
   }) || null;
 }
 
-// ------------------------------------------------------------ layar: skor akhir
-// Ringkasan satu soal untuk ulasan: gambar/isyarat + jawaban yang benar.
+// ------------------------------------------------------------ jawaban yang benar
+// Ringkasan satu soal (umpan balik & ulasan): gambar + jawaban + isyarat + teks untuk suara.
 function ulasSoal(q) {
-  if (["huruf", "tangan"].includes(q.jenis)) return { gambar: `<img class="ulas-foto" src="${A.foto(q.benar)}" alt="">`, teks: `Huruf ${q.benar}`, isyarat: "", dengar: A.K.hurufMap[q.benar].suara || q.benar };
-  if (q.jenis === "awal") return { gambar: gbr(q.contoh[1], "kecil"), teks: `${q.contoh[0]} → huruf ${q.benar}`, isyarat: A.strip(q.benar, 34, false), dengar: q.contoh[0] };
-  if (q.item) return { gambar: gbr(q.item[1], "kecil"), teks: q.benar, isyarat: A.strip(q.benar, 34, false), dengar: q.benar };
-  return { gambar: gbr(q.g, "kecil"), teks: q.kalimat, isyarat: "", dengar: q.kalimat };
+  const info = A.K.hurufMap[q.benar];
+  if (q.jenis === "tangan" || q.jenis === "pilihTangan") {
+    return { gambar: `<img class="ulas-foto" src="${A.foto(q.benar)}" alt="">`, html: A.esc(q.benar), teks: q.benar, isyarat: "", dengar: (info && info.suara) || q.benar };
+  }
+  if (q.jenis === "awal") {
+    return { gambar: foto(q.foto, "ulas-foto"), html: `<span class="eja-kata">${bulatAwal(q.kata.toUpperCase())}</span>`, teks: q.kata, isyarat: `<span class="ulas-tangan">${tangan(q.benar)}</span>`, dengar: q.kata };
+  }
+  if (q.kalimat) return { gambar: foto(q.foto, "ulas-foto"), html: A.esc(q.kalimat), teks: q.kalimat, isyarat: "", dengar: q.kalimat };
+  return { gambar: foto(q.foto, "ulas-foto"), html: A.esc(q.kata.toUpperCase()), teks: q.kata.toUpperCase(), isyarat: A.strip(q.kata, 34, false), dengar: q.kata };
 }
 
+// ------------------------------------------------------------ layar: skor akhir
 function selesai() {
   const { L, soal, benar, riwayat, latihan, maksBeruntun } = sesi;
   const skor = Math.round((benar / soal.length) * 100);
@@ -432,29 +388,28 @@ function selesai() {
     const berikut = LEVEL.find((x) => x.syarat && x.syarat.level === L.id && !terbuka(x, p));
     if (berikut) {
       const n = pr.lulus, perlu = berikut.syarat.kali;
-      info = `<div class="menuju"><span>🔒 ${berikut.judul}: lulus ${L.judul} ${n}/${perlu}</span>
-        <div class="kemajuan"><i style="width:${(n / perlu) * 100}%"></i></div>
-        <small>${skor >= LULUS ? `Tinggal ${perlu - n}× lagi!` : `Dapatkan skor ${LULUS}+ untuk menambah.`}</small></div>`;
+      info = `<div class="menuju"><span>🔒 <img src="${berikut.foto}" alt=""> ${berikut.judul}: ${n}/${perlu}</span>
+        <div class="kemajuan"><i style="width:${(n / perlu) * 100}%"></i></div></div>`;
     }
   }
 
   const b = bintang(skor);
   // maskot ikut bereaksi: berdua bersorak bila lulus, satu menyemangati bila belum
-  const pesan = skor === 100 ? ["duo-semangat", "Sempurna! Semua benar!"] : skor >= 90 ? ["duo-semangat", "Luar biasa!"]
-    : skor >= LULUS ? ["duo-semangat", "Hebat, kamu lulus!"] : skor >= 50 ? ["lebah-poni", "Bagus! Sedikit lagi lulus."] : ["lebah-kuncir", "Ayo coba lagi, pasti bisa!"];
+  const pesan = skor === 100 ? ["duo-semangat", "Sempurna!"] : skor >= 90 ? ["duo-semangat", "Luar biasa!"]
+    : skor >= LULUS ? ["duo-semangat", "Hebat!"] : skor >= 50 ? ["lebah-poni", "Sedikit lagi!"] : ["lebah-kuncir", "Ayo coba lagi!"];
   const anim = skor >= 90 ? "rayakan" : skor >= LULUS ? "lompat" : skor >= 50 ? "angguk" : "goyang";
   const kartuBaru = baru.map((x) => `<div class="naik-level">
-      <div class="nl-lencana" aria-hidden="true">${x.ikon}</div>
-      <div><b>NAIK LEVEL!</b><span>${x.judul} sekarang terbuka</span></div>
-      <button type="button" class="btn utama" data-main="${x.id}">Main ▶</button>
+      <div class="nl-lencana" aria-hidden="true"><img src="${x.foto}" alt=""></div>
+      <div><b>NAIK LEVEL!</b><span>${x.judul}</span></div>
+      <button type="button" class="btn utama" data-main="${x.id}" aria-label="Main ${x.judul}">▶</button>
     </div>`).join("");
   const ulas = salah.length ? `<details class="ulas" ${salah.length <= 5 ? "open" : ""}>
-      <summary>📝 Ayo pelajari lagi (${salah.length} soal belum tepat)</summary>
+      <summary>📝 ${salah.length} ✖</summary>
       ${salah.map(({ q }, i) => { const u = ulasSoal(q); return `<div class="ulas-baris">
         <span class="ulas-gbr">${u.gambar}</span>
-        <div class="ulas-isi"><b>${A.esc(u.teks)}</b>${u.isyarat}</div>
+        <div class="ulas-isi"><b>${u.html}</b>${u.isyarat}</div>
         <button type="button" class="btn kecil-btn" data-dengar="${i}" aria-label="Dengarkan">🔊</button></div>`; }).join("")}
-    </details>` : `<div class="umpan ok">Tidak ada yang salah. Hebat sekali! 🎉</div>`;
+    </details>` : `<div class="umpan ok"><span class="tanda">✔</span> 🎉</div>`;
 
   el.innerHTML = `
     <div class="hasil ${anim}">
@@ -463,11 +418,11 @@ function selesai() {
       ${rekor ? '<div class="rekor">🏅 Rekor baru!</div>' : ""}
       <div class="hasil-skor"><b data-skor="${skor}">0</b><span>/100</span></div>
       <div class="hasil-bintang" aria-label="${b} dari 3 bintang">${[0, 1, 2].map((i) => `<span class="${i < b ? "nyala" : ""}" style="animation-delay:${0.6 + i * 0.25}s">★</span>`).join("")}</div>
-      <p>${benar} dari ${soal.length} soal benar · ${L.judul}${latihan ? " (latihan)" : ""}${maksBeruntun >= 3 ? ` · 🔥 ${maksBeruntun} beruntun` : ""}</p>
+      <p>✔ ${benar} / ${soal.length}${latihan ? " · latihan" : ""}${maksBeruntun >= 3 ? ` · 🔥 ${maksBeruntun}` : ""}</p>
       ${kartuBaru}${info}${ulas}
-      ${salah.length ? '<button type="button" class="btn lebar" id="latih">🎯 Latih soal yang salah</button>' : ""}
-      <button type="button" class="btn utama lebar" id="lagi" style="margin-top:8px">↻ Main lagi (soal baru)</button>
-      <button type="button" class="btn lebar" id="ke-menu" style="margin-top:8px">Pilih level</button>
+      ${salah.length ? '<button type="button" class="btn lebar" id="latih">🎯 Latih yang salah</button>' : ""}
+      <button type="button" class="btn utama lebar" id="lagi" style="margin-top:8px">↻ Main lagi</button>
+      <button type="button" class="btn lebar" id="ke-menu" style="margin-top:8px">☰ Pilih level</button>
     </div>`;
   // angka skor naik pelan-pelan
   const angka = el.querySelector("[data-skor]");

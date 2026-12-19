@@ -111,11 +111,15 @@ def main():
         "kategori": [list(x) for x in kosakata.kategori()],
         "kataBantu": content.KATA_BANTU,
         "kalimat": [list(x) for x in content.KALIMAT],
+        "kuisKalimat": [list(x) for x in content.KUIS_KALIMAT],
         # kamus HP: hanya foto yang sudah ada yang ditampilkan
         "kamus": [[kat, [[k, f] for k, f in daftar if (ROOT / "static" / "foto_kamus" / f"{f}.webp").exists()]]
                   for kat, daftar in content.KAMUS.items()],
         "kamusKalimat": [[k, v, v in video_ada] for k, v in content.KAMUS_KALIMAT],
         "kreditFoto": kredit_foto,
+        # pola gerak kalimat dari video guru (tools/buat_templat_kalimat.py)
+        "templatKalimat": (json.loads((ROOT / "static" / "templat_kalimat.json").read_text(encoding="utf-8"))
+                           if (ROOT / "static" / "templat_kalimat.json").exists() else {"kalimat": []}),
         "kataKamera": content.KATA_KAMERA,
         "suara": suara,
     }
