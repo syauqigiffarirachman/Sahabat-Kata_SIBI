@@ -161,6 +161,8 @@ function menu() {
   const p = progres();
   el.innerHTML = `
     <div class="kuis-menu">
+      <div class="sapa"><img src="maskot/lebah-kuncir.webp" alt="" width="84" height="83" aria-hidden="true">
+        <p>Ayo main kuis! Kumpulkan bintang dan buka level baru.</p></div>
       <div class="ringkas"><span>⭐ ${LEVEL.reduce((s, L) => s + bintang(p[L.id].terbaik), 0)} / ${LEVEL.length * 3} bintang</span>
         <span>🔓 Level ${LEVEL.filter((L) => terbuka(L, p)).length} / ${LEVEL.length}</span></div>
       <p class="kecil" style="text-align:center;margin:0 0 6px">Selesaikan level untuk membuka level berikutnya. Lulus = skor ${LULUS} ke atas.</p>
@@ -437,8 +439,9 @@ function selesai() {
   }
 
   const b = bintang(skor);
-  const pesan = skor === 100 ? ["🏆", "Sempurna! Semua benar!"] : skor >= 90 ? ["🏆", "Luar biasa!"]
-    : skor >= LULUS ? ["🌟", "Hebat, kamu lulus!"] : skor >= 50 ? ["👍", "Bagus! Sedikit lagi lulus."] : ["💪", "Ayo coba lagi, pasti bisa!"];
+  // maskot ikut bereaksi: berdua bersorak bila lulus, satu menyemangati bila belum
+  const pesan = skor === 100 ? ["duo-semangat", "Sempurna! Semua benar!"] : skor >= 90 ? ["duo-semangat", "Luar biasa!"]
+    : skor >= LULUS ? ["duo-semangat", "Hebat, kamu lulus!"] : skor >= 50 ? ["lebah-poni", "Bagus! Sedikit lagi lulus."] : ["lebah-kuncir", "Ayo coba lagi, pasti bisa!"];
   const anim = skor >= 90 ? "rayakan" : skor >= LULUS ? "lompat" : skor >= 50 ? "angguk" : "goyang";
   const kartuBaru = baru.map((x) => `<div class="naik-level">
       <div class="nl-lencana" aria-hidden="true">${x.ikon}</div>
@@ -455,7 +458,7 @@ function selesai() {
 
   el.innerHTML = `
     <div class="hasil ${anim}">
-      <div class="hasil-ikon" aria-hidden="true">${pesan[0]}</div>
+      <div class="hasil-ikon" aria-hidden="true"><img src="maskot/${pesan[0]}.webp" alt=""></div>
       <h2>${pesan[1]}</h2>
       ${rekor ? '<div class="rekor">🏅 Rekor baru!</div>' : ""}
       <div class="hasil-skor"><b data-skor="${skor}">0</b><span>/100</span></div>

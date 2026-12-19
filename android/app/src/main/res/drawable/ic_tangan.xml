@@ -13,6 +13,6 @@
     <!-- ibu jari -->
     <path android:fillColor="#FFFFFF" android:pathData="M43,69 L29,57 A4.6,4.6 0 0 1 35,50 L47,60 Z" />
     <!-- jari tengah & manis yang dilipat -->
-    <path android:fillColor="#C9D3FF" android:pathData="M53,55 L61.5,55 L61.5,63 L53,63 Z" />
+    <path android:fillColor="#FFE2A8" android:pathData="M53,55 L61.5,55 L61.5,63 L53,63 Z" />
     <path android:fillColor="#FFFFFF" android:pathData="M57,55 L57.8,55 L57.8,63 L57,63 Z" />
 </vector>

@@ -65,16 +65,17 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle simpanan) {
         super.onCreate(simpanan);
         Window w = getWindow();
-        w.setStatusBarColor(Color.parseColor("#4C6FFF"));
+        w.setStatusBarColor(Color.parseColor("#FFCB45"));
         w.setNavigationBarColor(Color.WHITE);
-        w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        w.getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
 
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
             WebView.setWebContentsDebuggingEnabled(true);
         }
 
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#F4F6FF"));
+        web.setBackgroundColor(Color.parseColor("#FFF8E7"));
         setContentView(web);
 
         WebSettings s = web.getSettings();

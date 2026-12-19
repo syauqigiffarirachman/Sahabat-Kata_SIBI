@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="biru">#4C6FFF</color>
-    <color name="latar">#F4F6FF</color>
+    <color name="madu">#FFCB45</color>
+    <color name="utama">#C2620A</color>
+    <color name="latar">#FFF8E7</color>
     <style name="Tema" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/latar</item>
-        <item name="android:colorPrimary">@color/biru</item>
-        <item name="android:colorAccent">@color/biru</item>
-        <item name="android:statusBarColor">@color/biru</item>
+        <item name="android:colorPrimary">@color/madu</item>
+        <item name="android:colorAccent">@color/utama</item>
+        <item name="android:statusBarColor">@color/madu</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="android:navigationBarColor">@android:color/white</item>
     </style>
 </resources>

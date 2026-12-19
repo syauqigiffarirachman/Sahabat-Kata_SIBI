@@ -1,34 +1,34 @@
 :host{display:block}
 .mw{--mw-size:280px;display:flex;flex-direction:column;align-items:center;gap:8px;font-family:inherit;
-  color:#2B2D42;width:100%}
+  color:#3D2610;width:100%}
 .stage{position:relative;width:100%;max-width:var(--mw-size);aspect-ratio:1/1;border-radius:26px;overflow:hidden;
-  background:#E9E7E4;box-shadow:0 0 0 3px #fff}
+  background:#F7EBD6;box-shadow:0 0 0 3px #fff}
 .stage .fb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 60ms linear;
   user-select:none;pointer-events:none}
 .stage .fb.on{opacity:1}
 .stage .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .cap{min-height:44px;display:flex;gap:2px;justify-content:center;align-items:flex-end;
   font-size:34px;font-weight:900;letter-spacing:.04em;line-height:1}
-.cap span{color:#9AA3C7;transition:color .08s,transform .08s;display:inline-block;min-width:.25em}
-.cap span.done{color:#2B2D42}
-.cap span.on{color:#4C6FFF;transform:translateY(-4px) scale(1.25)}
+.cap span{color:#B8A07E;transition:color .08s,transform .08s;display:inline-block;min-width:.25em}
+.cap span.done{color:#3D2610}
+.cap span.on{color:#C2620A;transform:translateY(-4px) scale(1.25)}
 .seq,.extra{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
 .seq:empty,.extra:empty,.note:empty{display:none}
-.extra span{font-size:14px;font-weight:700;color:#6B7499}
-button{font:inherit;cursor:pointer;border-radius:14px;border:2px solid #E4EAFF;background:#fff;color:#2B2D42;
+.extra span{font-size:14px;font-weight:700;color:#8A6440}
+button{font:inherit;cursor:pointer;border-radius:14px;border:2px solid #F3DFB4;background:#fff;color:#3D2610;
   font-weight:800;padding:6px 12px;min-height:44px;display:inline-flex;align-items:center;gap:6px;
   transition:transform .12s,box-shadow .12s,background .12s}
-button:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(76,111,255,.2)}
-button:focus-visible{outline:3px solid #7B5CFF;outline-offset:2px}
+button:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(194,98,10,.2)}
+button:focus-visible{outline:3px solid #E07B0A;outline-offset:2px}
 button svg{width:22px;height:22px;flex:0 0 auto}
 button .ic{font-size:18px;line-height:1}
 .ctl button{white-space:nowrap}
 .seq button{min-width:44px;justify-content:center;font-size:20px}
 .seq button.word{padding:6px 14px;font-size:16px}
-.seq button.on,.extra button.on{background:#4C6FFF;border-color:#4C6FFF;color:#fff}
+.seq button.on,.extra button.on{background:#C2620A;border-color:#C2620A;color:#fff}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;width:100%;max-width:var(--mw-size)}
-.ctl .play{flex:1 1 130px;justify-content:center;background:#4C6FFF;border-color:#4C6FFF;color:#fff;font-size:17px;min-height:50px}
-.ctl .play.busy{background:#fff;color:#4C6FFF}
+.ctl .play{flex:1 1 130px;justify-content:center;background:#C2620A;border-color:#C2620A;color:#fff;font-size:17px;min-height:50px}
+.ctl .play.busy{background:#fff;color:#C2620A}
 .ctl .slow{flex:1 0 auto;justify-content:center;font-size:15px}
 .ctl .slow[aria-pressed="true"]{background:#FFF3CD;border-color:#FFB800;color:#5C4400}
 .note{font-size:13px;color:#8A5A00;text-align:center;max-width:var(--mw-size)}

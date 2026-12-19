@@ -430,11 +430,11 @@ function subKamera(el, alat) {
 
   function gambar(lm, w, h) {
     ctx.lineWidth = Math.max(2, w / 160);
-    ctx.strokeStyle = "rgba(61,220,132,.9)";
+    ctx.strokeStyle = "rgba(255,203,69,.95)";
     ctx.beginPath();
     for (const [a, b] of SAMBUNGAN) { ctx.moveTo(lm[a].x * w, lm[a].y * h); ctx.lineTo(lm[b].x * w, lm[b].y * h); }
     ctx.stroke();
-    ctx.fillStyle = "#FF5A79";
+    ctx.fillStyle = "#E07B0A";
     const r = Math.max(3, w / 110);
     for (const p of lm) { ctx.beginPath(); ctx.arc(p.x * w, p.y * h, r, 0, Math.PI * 2); ctx.fill(); }
   }
