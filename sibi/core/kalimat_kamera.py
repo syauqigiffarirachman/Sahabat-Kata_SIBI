@@ -75,16 +75,24 @@ def laju(c: Ciri) -> float:
     return math.hypot(c[40], c[41])
 
 
-def rapikan(ciri: Sequence[Optional[Ciri]], tepi: int = 2) -> List[Ciri]:
-    """Ambil potongan terpanjang tanpa tangan hilang, buang bagian diam di awal/akhir (sisakan `tepi`)."""
+def rapikan(ciri: Sequence[Optional[Ciri]], tepi: int = 2, celah: int = 5) -> List[Ciri]:
+    """Ambil potongan terpanjang, buang bagian diam di awal/akhir (sisakan `tepi`).
+
+    Tangan yang hilang sebentar (<= `celah` frame, mis. dua tangan saling menutupi) dilewati,
+    sama seperti kamera aplikasi (kalimat.js baru mengosongkan buffer setelah > 5 frame hilang).
+    """
     terbaik: List[Ciri] = []
     kini: List[Ciri] = []
-    for c in list(ciri) + [None]:
+    hilang = 0
+    for c in list(ciri) + [None] * (celah + 1):
         if c is None:
-            if len(kini) > len(terbaik):
-                terbaik = kini
-            kini = []
+            hilang += 1
+            if hilang > celah:
+                if len(kini) > len(terbaik):
+                    terbaik = kini
+                kini = []
         else:
+            hilang = 0
             kini.append(c)
     if not terbaik:
         return []
@@ -145,12 +153,16 @@ def jarak_penuh(a: Sequence[Ciri], b: Sequence[Ciri]) -> float:
     return D[m][n] / max(m, n)
 
 
-def kalibrasi(pola: Sequence[Sequence[Ciri]]) -> List[float]:
-    """Ambang tiap pola: 60% jarak ke pola lain yang paling mirip, dibatasi AMBANG_MAKS."""
+def kalibrasi(pola: Sequence[Sequence[Ciri]], kata: Optional[Sequence[str]] = None) -> List[float]:
+    """Ambang tiap pola: 60% jarak ke pola kalimat LAIN yang paling mirip, dibatasi AMBANG_MAKS.
+
+    `kata` (opsional) = kalimat tiap pola; beberapa contoh untuk kalimat yang sama tidak saling membatasi.
+    """
+    kata = list(kata) if kata is not None else list(range(len(pola)))
     ambang = []
     for i, a in enumerate(pola):
-        lain = [jarak_penuh(a, b) for j, b in enumerate(pola) if j != i]
-        lain += [jarak_penuh(a, cerminkan_urutan(b)) for j, b in enumerate(pola) if j != i]
+        beda = [b for j, b in enumerate(pola) if kata[j] != kata[i]]
+        lain = [jarak_penuh(a, b) for b in beda] + [jarak_penuh(a, cerminkan_urutan(b)) for b in beda]
         ambang.append(round(min(AMBANG_MAKS, 0.6 * min(lain)) if lain else AMBANG_BAWAAN, 3))
     return ambang
 

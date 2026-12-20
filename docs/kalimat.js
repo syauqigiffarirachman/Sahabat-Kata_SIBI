@@ -60,6 +60,14 @@ export function jarakAkhir(pola, urutan) {
   return sebelum[n - 1] / m;
 }
 
+/** Dari beberapa tangan terdeteksi, pilih SATU dengan aturan tetap: pergelangan paling kiri di
+ * gambar kamera (belum dicerminkan). Isyarat dua tangan (Alamat, Kelas, Terima kasih) jadi tidak
+ * melompat-lompat antar-tangan. Aturan sama dipakai tools/buat_templat_kalimat.py. */
+export function pilihTangan(daftar) {
+  if (!daftar || !daftar.length) return null;
+  return daftar.reduce((a, b) => (b[0].x < a[0].x ? b : a));
+}
+
 export class PengenalKalimat {
   constructor(templat) {
     this.templat = (templat || []).filter((t) => t.frames && t.frames.length)

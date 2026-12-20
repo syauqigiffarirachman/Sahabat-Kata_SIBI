@@ -7,7 +7,7 @@
 import { ucapkan, diam, bisaDengar, dengar } from "./suara.js";
 import { gbr } from "./gambar.js";
 import { kunci, token, saranKata, saranKalimat, rapikan } from "./kosakata.js";
-import { PengenalKalimat } from "./kalimat.js";
+import { PengenalKalimat, pilihTangan } from "./kalimat.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const getar = (ms) => {
@@ -109,7 +109,7 @@ async function muatPendeteksi() {
   const fileset = await FilesetResolver.forVisionTasks(new URL("vendor/mediapipe/wasm", location.href).href.replace(/\/$/, ""));
   const opsi = (delegate) => ({
     baseOptions: { modelAssetPath: new URL("model/hand_landmarker.task", location.href).href, delegate },
-    runningMode: "VIDEO", numHands: 1,
+    runningMode: "VIDEO", numHands: 2,  // 2: isyarat kalimat dua tangan; dipilih satu (pilihTangan)
     minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5,
   });
   try { pendeteksi = await HandLandmarker.createFromOptions(fileset, opsi("GPU")); }
@@ -174,7 +174,7 @@ const IKON = {
 };
 
 function subKamera(el, alat) {
-  // kalimat perkenalan (sama dengan Kamus > Kalimat); dikenali bila pola dari video guru sudah ada
+  // kalimat sehari-hari (sama dengan Kamus > Kalimat); dikenali bila pola dari video guru sudah ada
   const templat = (alat.K.templatKalimat && alat.K.templatKalimat.kalimat) || [];
   const adaPola = new Set(templat.map((t) => t.nama));
   const kalimatKamus = alat.K.kamusKalimat || [];
@@ -184,7 +184,7 @@ function subKamera(el, alat) {
       <button type="button" data-mode="kata" aria-pressed="false">🙋 Isyarat kalimat</button>
     </div>
     <div class="layar-kamera cermin" id="layar">
-      <div class="pesan" id="pesan">Tekan <b>Mulai kamera</b>, lalu eja kata dengan isyarat huruf atau peragakan kalimat perkenalan.</div>
+      <div class="pesan" id="pesan">Tekan <b>Mulai kamera</b>, lalu eja kata dengan isyarat huruf atau peragakan kalimat sehari-hari.</div>
     </div>
     <div class="baris" style="margin-top:10px">
       <button type="button" class="btn utama" id="mulai">▶ Mulai kamera</button>
@@ -200,7 +200,7 @@ function subKamera(el, alat) {
       <button type="button" class="btn utama" id="ucap">${IKON.suara}Suarakan</button>
     </div>
     <details class="isyarat daftar-kamera" open>
-      <summary>Kalimat perkenalan</summary>
+      <summary>Kalimat yang dikenali kamera</summary>
       ${kalimatKamus.map(([teks, nama]) => `<div class="kk-baris kk-kalimat"><span aria-hidden="true">🙋</span><div><b>${esc(teks)}</b>
         ${adaPola.has(nama) ? '<small class="siap">✔ siap dikenali</small><br>Lakukan isyaratnya seperti video guru di Kamus › Kalimat.'
           : '<small>⏳ menunggu video guru</small><br>Kamera bisa mengenali kalimat ini setelah video guru dimasukkan.'}</div></div>`).join("")}
@@ -209,7 +209,7 @@ function subKamera(el, alat) {
 
   const TIP = {
     huruf: "Eja huruf demi huruf (tahan ± setengah detik per huruf). Saran kata muncul di bawah; tekan untuk memakainya. Untuk huruf ganda, turunkan tangan sebentar lalu ulangi.",
-    kata: "Peragakan kalimat perkenalan seperti video guru di Kamus › Kalimat, lalu turunkan tangan. Kalimat masuk ke teks yang sama dengan ejaan huruf.",
+    kata: "Peragakan kalimat seperti video guru di Kamus › Kalimat, lalu turunkan tangan. Kalimat masuk ke teks yang sama dengan ejaan huruf.",
   };
   const s = {
     mode: "huruf", depan: true, aktif: false, stream: null, raf: 0, terakhir: 0, prob: null, teks: "",
@@ -301,7 +301,7 @@ function subKamera(el, alat) {
     let res;
     try { res = s.det.detectForVideo(video, now); } catch (e) { return; }
     ctx.clearRect(0, 0, vw, vh);
-    const lm = res.landmarks && res.landmarks[0];
+    const lm = pilihTangan(res.landmarks);
     if (lm) gambar(lm, vw, vh);
     if (s.mode === "huruf") prosesHuruf(lm, vw, vh, now);
     else prosesKata(lm, vw, vh, now);
@@ -335,7 +335,7 @@ function subKamera(el, alat) {
     tebakan.querySelector(".tahan i").style.width = `${Math.round(s.huruf.kemajuan(now) * 100)}%`;
   }
 
-  // Mode kalimat: hanya kalimat perkenalan yang polanya diambil dari video guru (kalimat.js).
+  // Mode kalimat: hanya kalimat Kamus yang polanya diambil dari video guru (kalimat.js).
   function prosesKata(lm, vw, vh, now) {
     const kal = s.kal.update(lm, vw, vh, now);
     const b = tebakan.querySelector("b");

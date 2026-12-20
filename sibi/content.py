@@ -315,12 +315,15 @@ KAMUS = {
 # Kalimat sehari-hari di kamus HP: fokus pada VIDEO orang asli memperagakan isyarat SIBI
 # (static/video_kalimat/<nama>.mp4, direkam guru/tim), plus suara. Bila videonya belum ada,
 # aplikasi menampilkan maskot "video sedang disiapkan". Lihat PANDUAN_REKAM.md.
-KAMUS_KALIMAT = [  # kalimat perkenalan diri yang sering dipakai anak di kelas
+KAMUS_KALIMAT = [  # kalimat perkenalan diri & sopan santun yang sering dipakai anak di kelas
     ("Nama saya", "nama_saya"),
     ("Alamat saya", "alamat_saya"),
     ("Hobi saya", "hobi_saya"),
     ("Kelas saya", "kelas_saya"),
     ("Terima kasih", "terima_kasih"),
+    ("Tolong", "tolong"),
+    ("Sama-sama", "sama_sama"),
+    ("Maaf", "maaf"),
 ]
 
 # Kalimat kuis HP: setiap kalimat punya FOTO Kamus yang menggambarkannya persis
