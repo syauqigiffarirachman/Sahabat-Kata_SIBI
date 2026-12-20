@@ -6,6 +6,7 @@
 // - pilihan jawaban dibuat mirip agar tidak mudah ditebak (lihat kuis_soal.js).
 // Selesai sesi: skor, bintang, maskot, bunyi, getar, ulasan soal salah.
 import { LEVEL, buatSoal as buat, siapkanData, acak } from "./kuis_soal.js";
+import { ucapkanUrut, diam } from "./suara.js";
 
 export const LULUS = 70; // skor minimal untuk "lulus" satu sesi
 
@@ -39,9 +40,13 @@ function data() {
   return D;
 }
 
-// ------------------------------------------------------------ bunyi & getar (tanpa file)
+// ------------------------------------------------------------ bunyi, suara & getar
+// Efek bunyi dibuat langsung (WebAudio, tanpa file); suara pemandu = file suara manusia
+// (content.SUARA_KUIS). Tombol 🔊/🔇 di atas soal mematikan keduanya (disimpan).
 let ctx = null;
+const bisu = () => A.simpan.ambil("kuisBisu", false);
 function nada(urutan, tipe = "triangle") {
+  if (bisu()) return;
   try {
     ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
     let t = ctx.currentTime + 0.02;
@@ -57,6 +62,17 @@ function nada(urutan, tipe = "triangle") {
     }
   } catch (e) { /* perangkat tanpa audio */ }
 }
+const acak1 = (a) => a[Math.floor(Math.random() * a.length)];
+/** Ucapkan kalimat pemandu jenis `jenis` (acak), lalu teks lain (mis. jawabannya). */
+function pemandu(jenis, ...lalu) {
+  if (bisu()) return;
+  const d = (A.K.suaraKuis || {})[jenis] || [];
+  ucapkanUrut([d.length ? acak1(d) : "", ...lalu]);
+}
+const NOT = [523, 587, 659, 698, 784, 880, 988, 1047]; // tangga nada C: keping ke-n berbunyi makin tinggi
+const bunyiKeping = (n) => nada([[NOT[Math.min(n, NOT.length - 1)], 0.14]], "sine");
+const bunyiAmbil = () => nada([[880, 0.06]], "square");
+const bunyiSoal = () => nada([[784, 0.08], [1047, 0.12]], "sine");
 const getar = (pola) => { try { navigator.vibrate && navigator.vibrate(pola); } catch (e) { /* abaikan */ } };
 const bunyiBenar = () => { nada([[660, 0.12], [880, 0.18]]); getar(40); };
 const bunyiSalah = () => { nada([[300, 0.18], [220, 0.25]], "sine"); getar([60, 40, 60]); };
@@ -65,6 +81,24 @@ function bunyiSelesai(skor) {
   else if (skor >= LULUS) { nada([[523, 0.15], [659, 0.15], [784, 0.35]]); getar([120, 60, 300]); }
   else if (skor >= 50) { nada([[523, 0.2], [587, 0.3]]); getar(250); }
   else { nada([[392, 0.25], [349, 0.25], [392, 0.35]], "sine"); getar([200, 100, 200]); }
+}
+
+// Percikan bintang kecil di jawaban yang benar.
+function percik(target) {
+  if (!target) return;
+  const r = target.getBoundingClientRect();
+  for (let i = 0; i < 10; i++) {
+    const s = document.createElement("span");
+    s.className = "percik";
+    s.textContent = i % 2 ? "✦" : "★";
+    const sudut = (i / 10) * Math.PI * 2;
+    s.style.left = `${r.left + r.width / 2}px`;
+    s.style.top = `${r.top + r.height / 2}px`;
+    s.style.setProperty("--dx", `${Math.cos(sudut) * 70}px`);
+    s.style.setProperty("--dy", `${Math.sin(sudut) * 50}px`);
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 800);
+  }
 }
 
 function hujan(simbol, jumlah = 24) {
@@ -125,6 +159,7 @@ function mulaiSesi(id) {
   const L = LEVEL.find((x) => x.id === id);
   sesiBaru(L, buat(id, L.soal, data()));
   A.simpan.taruh("jenisKuis", id);
+  pemandu("mulai");
 }
 
 // ------------------------------------------------------------ layar: soal
@@ -135,6 +170,7 @@ function kepala() {
       <img class="sesi-foto" src="${L.foto}" alt="${L.judul}${sesi.latihan ? " (latihan)" : ""}">
       <div class="kemajuan" aria-hidden="true"><i style="width:${(no / soal.length) * 100}%"></i></div>
       <b class="sesi-no">${no + 1}/${soal.length}</b>
+      <button type="button" class="btn kecil-btn" id="bisu" aria-label="${bisu() ? "Nyalakan suara" : "Matikan suara"}">${bisu() ? "🔇" : "🔊"}</button>
     </div>`;
 }
 
@@ -167,7 +203,7 @@ function tampilSoal() {
       break;
     case "awal": // foto benda -> isyarat huruf pertamanya
       badan = `<div class="stim">${foto(q.foto, "foto-soal")}
-          <div class="eja-kata">${sudah ? bulatAwal(q.kata.toUpperCase()) : `<span class="bulat">?</span>${"•".repeat(q.kata.length - 1)}`}</div></div>${panah}
+          <div class="eja-kata">${sudah ? bulatAwal(q.kata.toUpperCase()) : `<span class="bulat">?</span>${A.esc(q.kata.slice(1).toUpperCase())}`}</div></div>${panah}
         ${tombolOpsi(q, q.pilihan.map((h) => [tangan(h), h, "Isyarat huruf"]), "foto-opsi")}`;
       break;
     case "fotoKata": // foto -> tulisan kata
@@ -207,12 +243,19 @@ function tampilSoal() {
     }
   }
   el.innerHTML = `${kepala()}<div class="soal j-${q.jenis}" data-jenis="${q.jenis}">${badan}</div><div id="umpan"></div>`;
-  el.querySelector("#keluar").onclick = menu; // keluar: sesi ini tidak dihitung
+  el.querySelector("#keluar").onclick = () => { diam(); menu(); }; // keluar: sesi ini tidak dihitung
+  el.querySelector("#bisu").onclick = (e) => {
+    A.simpan.taruh("kuisBisu", !bisu());
+    if (bisu()) diam();
+    e.currentTarget.textContent = bisu() ? "🔇" : "🔊";
+    e.currentTarget.setAttribute("aria-label", bisu() ? "Nyalakan suara" : "Matikan suara");
+  };
 
   el.querySelectorAll("button[data-j]").forEach((b) => { b.onclick = () => jawab(b.dataset.j); });
   el.querySelectorAll("button[data-s]").forEach((b) => {
     b.onclick = () => {
       q.susun.push(Number(b.dataset.s));
+      bunyiKeping(q.susun.length - 1);
       if (q.susun.length === q.kata.length) jawab(q.susun.map((j) => q.keping[j]).join(" "));
       else tampilSoal();
     };
@@ -221,7 +264,10 @@ function tampilSoal() {
   if (ulang) ulang.onclick = () => { q.susun = []; tampilSoal(); };
   if (q.jenis === "seret" && !sudah) pasangSeret(q);
   if (sudah) umpan(q);
-  else petunjuk(q);
+  else {
+    petunjuk(q);
+    if (sesi.bunyiNo !== sesi.no) { sesi.bunyiNo = sesi.no; if (sesi.no > 0) bunyiSoal(); }
+  }
 }
 
 // Petunjuk tanpa tulisan: lingkaran berdenyut di pilihan pertama (atau keping pertama untuk
@@ -252,8 +298,12 @@ function jawab(nilai) {
     sesi.maksBeruntun = Math.max(sesi.maksBeruntun, sesi.beruntun);
     if (sesi.beruntun >= 3) { nada([[660, 0.1], [880, 0.1], [1175, 0.22]]); getar([40, 40, 80]); } else bunyiBenar();
   } else { sesi.beruntun = 0; bunyiSalah(); }
-  A.ucapkan(ulasSoal(q).dengar);
+  const kata = ulasSoal(q).dengar;
+  setTimeout(() => {
+    if (sesi && sesi.soal[sesi.no] === q) pemandu(!sesi.ok ? "salah" : sesi.beruntun >= 3 && sesi.beruntun % 3 === 0 ? "beruntun" : "benar", kata);
+  }, 350);
   tampilSoal();
+  if (sesi.ok) percik(el.querySelector(".pilihan button.benar, .susun-baris, .slot-baris"));
 }
 
 // Umpan balik tanpa banyak tulisan: tanda ✔/✖ besar + kartu jawaban yang benar.
@@ -302,6 +352,8 @@ function taruh(q, ki, slot) {
   if (slot == null) slot = q.huruf.findIndex((_, i) => !q.isi[i]);
   if (slot < 0) return;
   q.isi[slot] = keping;
+  bunyiKeping(q.isi.filter(Boolean).length - 1);
+  getar(15);
   if (q.huruf.every((_, i) => q.isi[i])) jawab(q.isi.map((k) => k.h).join(""));
   else tampilSoal();
 }
@@ -315,6 +367,7 @@ function pasangSeret(q) {
     let seret = null;
     b.addEventListener("pointerdown", (e) => {
       e.preventDefault();
+      bunyiAmbil();
       const r = b.getBoundingClientRect();
       const bayang = b.cloneNode(true);
       bayang.querySelectorAll(".tunjuk").forEach((x) => x.remove());
@@ -432,12 +485,19 @@ function selesai() {
   setTimeout(() => { angka.textContent = skor; }, 900);
 
   bunyiSelesai(skor);
+  // bintang berbunyi "ting" satu per satu saat muncul, lalu suara pemandu
+  for (let i = 0; i < b; i++) setTimeout(() => nada([[1175 + i * 220, 0.18]], "sine"), 600 + i * 250);
+  setTimeout(() => {
+    if (!el.querySelector(".hasil")) return;
+    const j = skor === 100 ? "sempurna" : skor >= LULUS ? "lulus" : skor >= 50 ? "hampir" : "coba";
+    if (baru.length) pemandu(j, acak1(A.K.suaraKuis.naik)); else pemandu(j);
+  }, 1500);
   if (baru.length) setTimeout(() => { nada([[784, 0.12], [988, 0.12], [1175, 0.12], [1568, 0.4]]); getar([80, 50, 80, 50, 300]); }, 1200);
   if (skor >= 90 || baru.length) hujan(["🎉", "⭐", "🎈", "✨", "🌟", "🏆"], 32);
   else if (skor >= LULUS) hujan(["⭐", "✨", "🌟"], 18);
   else if (skor >= 50) hujan(["👍", "✨"], 8);
   el.querySelector("#lagi").onclick = () => mulaiSesi(L.id);
-  el.querySelector("#ke-menu").onclick = menu;
+  el.querySelector("#ke-menu").onclick = () => { diam(); menu(); };
   const latih = el.querySelector("#latih");
   if (latih) latih.onclick = () => latihSalah(salah);
   el.querySelectorAll("[data-main]").forEach((x) => { x.onclick = () => mulaiSesi(x.dataset.main); });

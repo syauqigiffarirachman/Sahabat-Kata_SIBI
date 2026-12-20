@@ -183,6 +183,14 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Ayo belajar."
  },
+ "normal|Ayo coba lagi. Kamu pasti bisa!": {
+  "file": "ayo-coba-lagi-kamu-pasti-bisa-normal-b680bad2.mp3",
+  "kecepatan": "normal",
+  "lama": 4148,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ayo coba lagi. Kamu pasti bisa!"
+ },
  "normal|Ayo cuci tangan.": {
   "file": "ayo-cuci-tangan-normal-167557ae.mp3",
   "kecepatan": "normal",
@@ -207,6 +215,14 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Ayo main bola."
  },
+ "normal|Ayo mulai!": {
+  "file": "ayo-mulai-normal-4bb26cdc.mp3",
+  "kecepatan": "normal",
+  "lama": 1168,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ayo mulai!"
+ },
  "normal|B": {
   "file": "b-normal-643f997e.mp3",
   "kecepatan": "normal",
@@ -230,6 +246,14 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "Bagus"
+ },
+ "normal|Bagus! Sedikit lagi.": {
+  "file": "bagus-sedikit-lagi-normal-f3f2d330.mp3",
+  "kecepatan": "normal",
+  "lama": 3360,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Bagus! Sedikit lagi."
  },
  "normal|Baik": {
   "file": "baik-normal-410265bb.mp3",
@@ -406,6 +430,14 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "Besok"
+ },
+ "normal|Betul sekali!": {
+  "file": "betul-sekali-normal-4f1e008e.mp3",
+  "kecepatan": "normal",
+  "lama": 1331,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Betul sekali!"
  },
  "normal|Bibi": {
   "file": "bibi-normal-dbda4249.mp3",
@@ -959,6 +991,14 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Halo, teman."
  },
+ "normal|Hampir benar. Ayo lihat lagi.": {
+  "file": "hampir-benar-ayo-lihat-lagi-normal-f1b416b7.mp3",
+  "kecepatan": "normal",
+  "lama": 3836,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Hampir benar. Ayo lihat lagi."
+ },
  "normal|Handuk": {
   "file": "handuk-normal-3901af15.mp3",
   "kecepatan": "normal",
@@ -999,6 +1039,14 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Haus"
  },
+ "normal|Hebat!": {
+  "file": "hebat-normal-06cd6822.mp3",
+  "kecepatan": "normal",
+  "lama": 761,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Hebat!"
+ },
  "normal|Helikopter": {
   "file": "helikopter-normal-f6d3f0dd.mp3",
   "kecepatan": "normal",
@@ -1038,6 +1086,22 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "Hobi saya"
+ },
+ "normal|Hore! Level baru terbuka!": {
+  "file": "hore-level-baru-terbuka-normal-8849af6b.mp3",
+  "kecepatan": "normal",
+  "lama": 3428,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Hore! Level baru terbuka!"
+ },
+ "normal|Hore, kamu lulus!": {
+  "file": "hore-kamu-lulus-normal-2daac165.mp3",
+  "kecepatan": "normal",
+  "lama": 2459,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Hore, kamu lulus!"
  },
  "normal|Hujan": {
   "file": "hujan-normal-4bed0c79.mp3",
@@ -1095,6 +1159,38 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Ini"
  },
+ "normal|Ini adik saya.": {
+  "file": "ini-adik-saya-normal-00d09bf9.mp3",
+  "kecepatan": "normal",
+  "lama": 1549,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini adik saya."
+ },
+ "normal|Ini ayah saya.": {
+  "file": "ini-ayah-saya-normal-5a555d8b.mp3",
+  "kecepatan": "normal",
+  "lama": 1549,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini ayah saya."
+ },
+ "normal|Ini ayam.": {
+  "file": "ini-ayam-normal-0f3c705e.mp3",
+  "kecepatan": "normal",
+  "lama": 1209,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini ayam."
+ },
+ "normal|Ini bebek.": {
+  "file": "ini-bebek-normal-1cb38dc8.mp3",
+  "kecepatan": "normal",
+  "lama": 951,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini bebek."
+ },
  "normal|Ini buku saya.": {
   "file": "ini-buku-saya-normal-9d841aeb.mp3",
   "kecepatan": "normal",
@@ -1103,6 +1199,126 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Ini buku saya."
  },
+ "normal|Ini burung.": {
+  "file": "ini-burung-normal-cf083d62.mp3",
+  "kecepatan": "normal",
+  "lama": 1209,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini burung."
+ },
+ "normal|Ini gigi saya.": {
+  "file": "ini-gigi-saya-normal-7b118919.mp3",
+  "kecepatan": "normal",
+  "lama": 1644,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini gigi saya."
+ },
+ "normal|Ini hidung saya.": {
+  "file": "ini-hidung-saya-normal-7a8f5f6b.mp3",
+  "kecepatan": "normal",
+  "lama": 1562,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini hidung saya."
+ },
+ "normal|Ini ibu saya.": {
+  "file": "ini-ibu-saya-normal-108a118c.mp3",
+  "kecepatan": "normal",
+  "lama": 1508,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini ibu saya."
+ },
+ "normal|Ini ikan.": {
+  "file": "ini-ikan-normal-6095cc77.mp3",
+  "kecepatan": "normal",
+  "lama": 1196,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini ikan."
+ },
+ "normal|Ini kakak saya.": {
+  "file": "ini-kakak-saya-normal-a731d7eb.mp3",
+  "kecepatan": "normal",
+  "lama": 1508,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini kakak saya."
+ },
+ "normal|Ini kakek saya.": {
+  "file": "ini-kakek-saya-normal-dd78d4fd.mp3",
+  "kecepatan": "normal",
+  "lama": 1562,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini kakek saya."
+ },
+ "normal|Ini kaki saya.": {
+  "file": "ini-kaki-saya-normal-7e5b5f72.mp3",
+  "kecepatan": "normal",
+  "lama": 1562,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini kaki saya."
+ },
+ "normal|Ini kambing.": {
+  "file": "ini-kambing-normal-396267ef.mp3",
+  "kecepatan": "normal",
+  "lama": 1332,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini kambing."
+ },
+ "normal|Ini kelinci.": {
+  "file": "ini-kelinci-normal-c4777ba7.mp3",
+  "kecepatan": "normal",
+  "lama": 1345,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini kelinci."
+ },
+ "normal|Ini keluarga saya.": {
+  "file": "ini-keluarga-saya-normal-cf21f3e0.mp3",
+  "kecepatan": "normal",
+  "lama": 1671,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini keluarga saya."
+ },
+ "normal|Ini kucing.": {
+  "file": "ini-kucing-normal-a3bc16df.mp3",
+  "kecepatan": "normal",
+  "lama": 1236,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini kucing."
+ },
+ "normal|Ini mata saya.": {
+  "file": "ini-mata-saya-normal-b12f6855.mp3",
+  "kecepatan": "normal",
+  "lama": 1508,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini mata saya."
+ },
+ "normal|Ini mulut saya.": {
+  "file": "ini-mulut-saya-normal-2a7c019e.mp3",
+  "kecepatan": "normal",
+  "lama": 1481,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini mulut saya."
+ },
+ "normal|Ini nenek saya.": {
+  "file": "ini-nenek-saya-normal-3c423d65.mp3",
+  "kecepatan": "normal",
+  "lama": 1603,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini nenek saya."
+ },
  "normal|Ini pensil saya.": {
   "file": "ini-pensil-saya-normal-3e0fc666.mp3",
   "kecepatan": "normal",
@@ -1110,6 +1326,30 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "Ini pensil saya."
+ },
+ "normal|Ini sapi.": {
+  "file": "ini-sapi-normal-97a0e094.mp3",
+  "kecepatan": "normal",
+  "lama": 1223,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini sapi."
+ },
+ "normal|Ini tangan saya.": {
+  "file": "ini-tangan-saya-normal-70647698.mp3",
+  "kecepatan": "normal",
+  "lama": 1549,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini tangan saya."
+ },
+ "normal|Ini telinga saya.": {
+  "file": "ini-telinga-saya-normal-bd7487b1.mp3",
+  "kecepatan": "normal",
+  "lama": 1576,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Ini telinga saya."
  },
  "normal|Itu": {
   "file": "itu-normal-7fa3d663.mp3",
@@ -1431,6 +1671,14 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Kepiting"
  },
+ "normal|Keren!": {
+  "file": "keren-normal-fd789f03.mp3",
+  "kecepatan": "normal",
+  "lama": 788,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Keren!"
+ },
  "normal|Kereta": {
   "file": "kereta-normal-e67086f0.mp3",
   "kecepatan": "normal",
@@ -1655,6 +1903,14 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Lompat"
  },
+ "normal|Luar biasa, kamu hebat!": {
+  "file": "luar-biasa-kamu-hebat-normal-a0e4d3b3.mp3",
+  "kecepatan": "normal",
+  "lama": 2459,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Luar biasa, kamu hebat!"
+ },
  "normal|Lucu": {
   "file": "lucu-normal-969ddc09.mp3",
   "kecepatan": "normal",
@@ -1758,6 +2014,14 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "Mangga"
+ },
+ "normal|Mantap!": {
+  "file": "mantap-normal-d9b2539c.mp3",
+  "kecepatan": "normal",
+  "lama": 734,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Mantap!"
  },
  "normal|Marah": {
   "file": "marah-normal-bdd9e4ef.mp3",
@@ -2191,6 +2455,14 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Pintar"
  },
+ "normal|Pintar!": {
+  "file": "pintar-normal-317b6109.mp3",
+  "kecepatan": "normal",
+  "lama": 842,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Pintar!"
+ },
  "normal|Pintu": {
   "file": "pintu-normal-e25013b5.mp3",
   "kecepatan": "normal",
@@ -2423,6 +2695,14 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Saya lapar."
  },
+ "normal|Saya marah.": {
+  "file": "saya-marah-normal-0f9a60a9.mp3",
+  "kecepatan": "normal",
+  "lama": 1304,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Saya marah."
+ },
  "normal|Saya mau makan.": {
   "file": "saya-mau-makan-normal-f8e53ce4.mp3",
   "kecepatan": "normal",
@@ -2487,6 +2767,14 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Saya mau tidur."
  },
+ "normal|Saya ngantuk.": {
+  "file": "saya-ngantuk-normal-abb01f51.mp3",
+  "kecepatan": "normal",
+  "lama": 1236,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Saya ngantuk."
+ },
  "normal|Saya pergi ke sekolah.": {
   "file": "cache/saya-pergi-ke-sekolah-normal-b232a5c8.mp3",
   "kecepatan": "normal",
@@ -2510,6 +2798,14 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "Saya sakit perut."
+ },
+ "normal|Saya sakit.": {
+  "file": "saya-sakit-normal-25aa64d9.mp3",
+  "kecepatan": "normal",
+  "lama": 1155,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Saya sakit."
  },
  "normal|Saya sayang Ayah.": {
   "file": "cache/saya-sayang-ayah-normal-818f740b.mp3",
@@ -2566,6 +2862,62 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "Saya suka apel."
+ },
+ "normal|Saya suka jagung.": {
+  "file": "saya-suka-jagung-normal-715c43b8.mp3",
+  "kecepatan": "normal",
+  "lama": 1848,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Saya suka jagung."
+ },
+ "normal|Saya suka jeruk.": {
+  "file": "saya-suka-jeruk-normal-3d770827.mp3",
+  "kecepatan": "normal",
+  "lama": 1576,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Saya suka jeruk."
+ },
+ "normal|Saya suka mangga.": {
+  "file": "saya-suka-mangga-normal-32ce7c08.mp3",
+  "kecepatan": "normal",
+  "lama": 1793,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Saya suka mangga."
+ },
+ "normal|Saya suka pisang.": {
+  "file": "saya-suka-pisang-normal-e9496e17.mp3",
+  "kecepatan": "normal",
+  "lama": 1766,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Saya suka pisang."
+ },
+ "normal|Saya suka semangka.": {
+  "file": "saya-suka-semangka-normal-9e1ddb0c.mp3",
+  "kecepatan": "normal",
+  "lama": 1916,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Saya suka semangka."
+ },
+ "normal|Saya suka tomat.": {
+  "file": "saya-suka-tomat-normal-862ef8e1.mp3",
+  "kecepatan": "normal",
+  "lama": 1576,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Saya suka tomat."
+ },
+ "normal|Saya suka wortel.": {
+  "file": "saya-suka-wortel-normal-8d83b767.mp3",
+  "kecepatan": "normal",
+  "lama": 1902,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Saya suka wortel."
  },
  "normal|Saya takut.": {
   "file": "cache/saya-takut-normal-89e4df25.mp3",
@@ -2703,6 +3055,14 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Sembilan"
  },
+ "normal|Sempurna! Semua benar!": {
+  "file": "sempurna-semua-benar-normal-4e629d2d.mp3",
+  "kecepatan": "normal",
+  "lama": 3292,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Sempurna! Semua benar!"
+ },
  "normal|Semut": {
   "file": "semut-normal-b89c96bb.mp3",
   "kecepatan": "normal",
@@ -2839,14 +3199,6 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Susu"
  },
- "normal|T": {
-  "file": "t-normal-39ce306b.mp3",
-  "kecepatan": "normal",
-  "lama": 571,
-  "mulai": 100,
-  "suara": "id-ID-GadisNeural",
-  "teks": "T"
- },
  "normal|Takut": {
   "file": "takut-normal-6155463d.mp3",
   "kecepatan": "normal",
@@ -2966,6 +3318,14 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "Tidak"
+ },
+ "normal|Tidak apa-apa. Ini jawabannya.": {
+  "file": "tidak-apa-apa-ini-jawabannya-normal-4232a9ae.mp3",
+  "kecepatan": "normal",
+  "lama": 3917,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "Tidak apa-apa. Ini jawabannya."
  },
  "normal|Tidur": {
   "file": "tidur-normal-35f76c75.mp3",
@@ -3087,14 +3447,6 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Ungu"
  },
- "normal|V": {
-  "file": "v-normal-92492223.mp3",
-  "kecepatan": "normal",
-  "lama": 707,
-  "mulai": 100,
-  "suara": "id-ID-GadisNeural",
-  "teks": "V"
- },
  "normal|Vas": {
   "file": "vas-normal-06b7203d.mp3",
   "kecepatan": "normal",
@@ -3119,13 +3471,13 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Voli"
  },
- "normal|W": {
-  "file": "w-normal-865bdbd3.mp3",
+ "normal|Wah, benar terus!": {
+  "file": "wah-benar-terus-normal-24b101ad.mp3",
   "kecepatan": "normal",
-  "lama": 720,
+  "lama": 2133,
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
-  "teks": "W"
+  "teks": "Wah, benar terus!"
  },
  "normal|Wajah": {
   "file": "wajah-normal-90551f22.mp3",
@@ -3167,14 +3519,6 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Xilofon"
  },
- "normal|Y": {
-  "file": "y-normal-64f0b8ed.mp3",
-  "kecepatan": "normal",
-  "lama": 747,
-  "mulai": 100,
-  "suara": "id-ID-GadisNeural",
-  "teks": "Y"
- },
  "normal|Ya": {
   "file": "ya-normal-21fffb7d.mp3",
   "kecepatan": "normal",
@@ -3191,14 +3535,6 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Yoyo"
  },
- "normal|Z": {
-  "file": "z-normal-1f1e8fee.mp3",
-  "kecepatan": "normal",
-  "lama": 693,
-  "mulai": 104,
-  "suara": "id-ID-GadisNeural",
-  "teks": "Z"
- },
  "normal|Zebra": {
   "file": "zebra-normal-51783a46.mp3",
   "kecepatan": "normal",
@@ -3214,6 +3550,46 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "ki"
+ },
+ "normal|te": {
+  "file": "te-normal-948add84.mp3",
+  "kecepatan": "normal",
+  "lama": 571,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "te"
+ },
+ "normal|ve": {
+  "file": "ve-normal-cc086762.mp3",
+  "kecepatan": "normal",
+  "lama": 707,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "ve"
+ },
+ "normal|we": {
+  "file": "we-normal-1a3cd6b8.mp3",
+  "kecepatan": "normal",
+  "lama": 639,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "we"
+ },
+ "normal|ye": {
+  "file": "ye-normal-68e8a384.mp3",
+  "kecepatan": "normal",
+  "lama": 720,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "ye"
+ },
+ "normal|zet": {
+  "file": "zet-normal-6335ad1c.mp3",
+  "kecepatan": "normal",
+  "lama": 747,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "zet"
  },
  "pelan|A": {
   "file": "a-pelan-342b7b33.mp3",
@@ -3671,14 +4047,6 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Sepatu"
  },
- "pelan|T": {
-  "file": "t-pelan-84c0a71f.mp3",
-  "kecepatan": "pelan",
-  "lama": 875,
-  "mulai": 100,
-  "suara": "id-ID-GadisNeural",
-  "teks": "T"
- },
  "pelan|Tas": {
   "file": "tas-pelan-8dcfc0de.mp3",
   "kecepatan": "pelan",
@@ -3719,14 +4087,6 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Ular"
  },
- "pelan|V": {
-  "file": "v-pelan-070504da.mp3",
-  "kecepatan": "pelan",
-  "lama": 1083,
-  "mulai": 100,
-  "suara": "id-ID-GadisNeural",
-  "teks": "V"
- },
  "pelan|Vas": {
   "file": "vas-pelan-1c5c3e75.mp3",
   "kecepatan": "pelan",
@@ -3750,14 +4110,6 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "Voli"
- },
- "pelan|W": {
-  "file": "w-pelan-1e54484a.mp3",
-  "kecepatan": "pelan",
-  "lama": 1104,
-  "mulai": 100,
-  "suara": "id-ID-GadisNeural",
-  "teks": "W"
  },
  "pelan|Wajan": {
   "file": "wajan-pelan-4aa38bcc.mp3",
@@ -3791,14 +4143,6 @@
   "suara": "id-ID-GadisNeural",
   "teks": "Xilofon"
  },
- "pelan|Y": {
-  "file": "y-pelan-97bc61cf.mp3",
-  "kecepatan": "pelan",
-  "lama": 1146,
-  "mulai": 100,
-  "suara": "id-ID-GadisNeural",
-  "teks": "Y"
- },
  "pelan|Yoyo": {
   "file": "yoyo-pelan-2365187c.mp3",
   "kecepatan": "pelan",
@@ -3806,14 +4150,6 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "Yoyo"
- },
- "pelan|Z": {
-  "file": "z-pelan-517f19e9.mp3",
-  "kecepatan": "pelan",
-  "lama": 1062,
-  "mulai": 133,
-  "suara": "id-ID-GadisNeural",
-  "teks": "Z"
  },
  "pelan|Zebra": {
   "file": "zebra-pelan-4940e7a1.mp3",
@@ -3830,5 +4166,45 @@
   "mulai": 100,
   "suara": "id-ID-GadisNeural",
   "teks": "ki"
+ },
+ "pelan|te": {
+  "file": "te-pelan-8015dfa2.mp3",
+  "kecepatan": "pelan",
+  "lama": 875,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "te"
+ },
+ "pelan|ve": {
+  "file": "ve-pelan-32ec8958.mp3",
+  "kecepatan": "pelan",
+  "lama": 1083,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "ve"
+ },
+ "pelan|we": {
+  "file": "we-pelan-acc7882f.mp3",
+  "kecepatan": "pelan",
+  "lama": 979,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "we"
+ },
+ "pelan|ye": {
+  "file": "ye-pelan-737be87e.mp3",
+  "kecepatan": "pelan",
+  "lama": 1104,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "ye"
+ },
+ "pelan|zet": {
+  "file": "zet-pelan-beedd9d0.mp3",
+  "kecepatan": "pelan",
+  "lama": 1146,
+  "mulai": 100,
+  "suara": "id-ID-GadisNeural",
+  "teks": "zet"
  }
 }

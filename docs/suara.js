@@ -77,6 +77,25 @@ export function ucapkan(teks, { pelan = false } = {}) {
   ttsPerangkat(t, pelan);
 }
 
+/** Ucapkan beberapa teks berurutan (mis. pujian lalu jawaban); dihentikan oleh diam()/ucapkan(). */
+export function ucapkanUrut(daftar, { jeda = 150 } = {}) {
+  const sisa = daftar.map(rapikan).filter(Boolean);
+  diam();
+  const token = {};
+  pemutarUrut = token;
+  const lanjut = () => {
+    if (pemutarUrut !== token || !sisa.length) return;
+    const t = sisa.shift();
+    const info = audioUntuk(t);
+    if (!info) { ttsPerangkat(t, false); return; } // TTS tidak memberi tanda selesai yang andal: berhenti di sini
+    pemutar = new Audio(info.url);
+    pemutar.onended = () => setTimeout(lanjut, jeda);
+    pemutar.play().catch(() => ttsPerangkat(t, false));
+  };
+  lanjut();
+}
+let pemutarUrut = null;
+
 function ttsPerangkat(t, pelan) {
   const ss = window.speechSynthesis;
   if (!ss || !window.SpeechSynthesisUtterance) return;
@@ -87,6 +106,7 @@ function ttsPerangkat(t, pelan) {
 }
 
 export function diam() {
+  pemutarUrut = null;
   if (pemutar) { try { pemutar.pause(); } catch (e) { /* abaikan */ } pemutar = null; }
   if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) { /* abaikan */ } }
 }

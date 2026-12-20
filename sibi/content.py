@@ -57,13 +57,13 @@ BUNYI = {
     'Q': {"ucap": "ki", "suara": "ki", "mulut": 'Pangkal lidah menahan udara, lalu tarik bibir lebar ke samping menjadi “i”.'},
     'R': {"ucap": "er", "mulut": 'Ucapkan “é”, lalu ujung lidah naik dan bergetar.'},
     'S': {"ucap": "es", "mulut": 'Ucapkan “é”, lalu gigi hampir rapat dan udara mendesis keluar.'},
-    'T': {"ucap": "te", "mulut": 'Ujung lidah menempel di belakang gigi atas, lalu lepaskan menjadi “é”.'},
+    'T': {"ucap": "te", "suara": "te", "mulut": 'Ujung lidah menempel di belakang gigi atas, lalu lepaskan menjadi “é”.'},
     'U': {"ucap": "u", "mulut": 'Bulatkan bibir kecil dan majukan seperti meniup.'},
-    'V': {"ucap": "fe", "mulut": 'Gigi atas menyentuh bibir bawah, lalu buka menjadi “é”.'},
-    'W': {"ucap": "we", "mulut": 'Bulatkan bibir kecil, lalu buka melebar menjadi “é”.'},
+    'V': {"ucap": "ve", "suara": "ve", "mulut": 'Gigi atas menyentuh bibir bawah, lalu buka menjadi “é”.'},
+    'W': {"ucap": "we", "suara": "we", "mulut": 'Bulatkan bibir kecil, lalu buka melebar menjadi “é”.'},
     'X': {"ucap": "eks", "mulut": 'Ucapkan “é”, tahan dengan pangkal lidah (k), lalu gigi rapat mendesis (s).'},
-    'Y': {"ucap": "ye", "mulut": 'Tarik bibir ke samping seperti “i”, lalu buka menjadi “é”.'},
-    'Z': {"ucap": "zet", "mulut": 'Gigi hampir rapat mendesis, buka menjadi “é”, lalu ujung lidah menempel di gigi atas (t).'},
+    'Y': {"ucap": "ye", "suara": "ye", "mulut": 'Tarik bibir ke samping seperti “i”, lalu buka menjadi “é”.'},
+    'Z': {"ucap": "zet", "suara": "zet", "mulut": 'Gigi hampir rapat mendesis, buka menjadi “é”, lalu ujung lidah menempel di gigi atas (t).'},
 }
 
 # Contoh kata per huruf: (kata, gambar). Gambar = emoji, atau "img:<nama>" untuk gambar
@@ -334,6 +334,20 @@ KUIS_KALIMAT = [
     *[(f"Ini {k}.", k, k) for k in ("kucing", "ayam", "ikan", "burung", "bebek", "kambing", "sapi", "kelinci")],
     *[(f"Saya suka {k}.", k, k) for k in ("apel", "pisang", "jeruk", "mangga", "semangka", "wortel", "tomat", "jagung")],
 ]
+
+# Suara pemandu kuis HP (suara manusia neural, dibuat tools/build_suara.py) agar anak
+# tertarik: pujian saat benar, semangat saat salah, dan sorakan di akhir sesi.
+SUARA_KUIS = {
+    "mulai": ["Ayo mulai!"],
+    "benar": ["Hebat!", "Pintar!", "Betul sekali!", "Keren!", "Mantap!"],
+    "beruntun": ["Wah, benar terus!", "Luar biasa, kamu hebat!"],
+    "salah": ["Hampir benar. Ayo lihat lagi.", "Tidak apa-apa. Ini jawabannya."],
+    "sempurna": ["Sempurna! Semua benar!"],
+    "lulus": ["Hore, kamu lulus!"],
+    "hampir": ["Bagus! Sedikit lagi."],
+    "coba": ["Ayo coba lagi. Kamu pasti bisa!"],
+    "naik": ["Hore! Level baru terbuka!"],
+}
 
 # Isyarat sederhana yang dikenali kamera di mode "Isyarat kata" (sibi/core/classifier_word.py
 # dan mobile/www/kamera.js). jenis "diam" = tahan bentuk tangan ±1 detik; "gerak" = lakukan

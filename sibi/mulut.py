@@ -31,7 +31,8 @@ def teks_suara_huruf(h: str) -> str:
     """Teks yang dibacakan suara neural untuk nama huruf.
 
     Huruf tunggal dibaca dengan nama hurufnya oleh suara Bahasa Indonesia
-    (B -> "bé"); Q ditulis "ki" agar tidak dibaca "kyu" seperti bahasa Inggris.
+    (B -> "bé"). Q, T, V, W, Y, Z ditulis bunyinya ("ki", "te", "ve", "we", "ye", "zet"; V = "ve" seperti diajarkan guru)
+    karena huruf tunggal itu dibaca dengan nama huruf Inggris (V -> "vi", Z -> "zed").
     """
     return content.BUNYI[h].get("suara", h)
 

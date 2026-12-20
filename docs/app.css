@@ -508,3 +508,7 @@ details.kredit summary { cursor: pointer; color: var(--utama); font-weight: 700;
 .ulas-gbr .ulas-foto { width: 48px; height: 48px; object-fit: cover; border-radius: 10px; }
 .btn.lanjut { font-size: 26px; min-height: 56px; }
 .naik-level .nl-lencana img { width: 52px; height: 52px; object-fit: cover; border-radius: 50%; }
+.sesi-atas #bisu { flex: none; }
+.percik { position: fixed; z-index: 60; pointer-events: none; color: #F5B301; font-size: 18px; transform: translate(-50%, -50%);
+  animation: percik .75s ease-out forwards; text-shadow: 0 1px 0 #fff; }
+@keyframes percik { to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.4); opacity: 0; } }

@@ -112,6 +112,7 @@ def main():
         "kataBantu": content.KATA_BANTU,
         "kalimat": [list(x) for x in content.KALIMAT],
         "kuisKalimat": [list(x) for x in content.KUIS_KALIMAT],
+        "suaraKuis": content.SUARA_KUIS,
         # kamus HP: hanya foto yang sudah ada yang ditampilkan
         "kamus": [[kat, [[k, f] for k, f in daftar if (ROOT / "static" / "foto_kamus" / f"{f}.webp").exists()]]
                   for kat, daftar in content.KAMUS.items()],

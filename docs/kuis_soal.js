@@ -105,7 +105,8 @@ export function siapkanData(D) {
   const foto = D.kamus.flatMap(([kat, daftar]) => daftar.map(([kata, f]) => ({ kata, foto: f, kat })));
   const adaFoto = new Set(foto.map((x) => x.kata.toLowerCase()));
   const kataLain = [...new Set(D.kataLain.filter((k) => /^[A-Za-z]{3,9}$/.test(k) && !adaFoto.has(k.toLowerCase())))];
-  return { huruf: D.huruf, foto, kata: [...foto.map((x) => x.kata), ...kataLain], kalimat: D.kalimat };
+  const kat = new Map(foto.map((x) => [x.foto, x.kat]));
+  return { huruf: D.huruf, foto, kata: [...foto.map((x) => x.kata), ...kataLain], kalimat: D.kalimat, kat };
 }
 
 // ------------------------------------------------------------ pembuat soal
@@ -113,10 +114,26 @@ export function buatSoal(id, n, D, rng = Math.random) {
   const L = LEVEL.find((x) => x.id === id);
   const urut = giliran(L.jenis, n, rng);
   if (id === "huruf") return soalHuruf(urut, D, rng);
-  if (id === "kata") return acak(D.foto, rng).slice(0, n).map((it, i) => soalKata(urut[i], it, D, rng));
+  if (id === "kata") return ambil(acak(D.foto, rng), n, (it, i) => soalKata(urut[i], it, D, rng));
   if (id === "seret") return acak(D.foto.filter((x) => x.kata.length >= 3 && x.kata.length <= 6), rng).slice(0, n).map((it) => soalSeret(it, D, rng));
-  return acak(D.kalimat, rng).slice(0, n).map((k, i) => soalKalimat(urut[i], k, D, rng));
+  return ambil(acak(D.kalimat, rng), n, (k, i) => soalKalimat(urut[i], k, D, rng));
 }
+
+// Ambil n soal; lewati bahan yang tidak punya cukup pilihan sekategori yang tidak bentrok
+// (mis. foto Kepala: mata, hidung, mulut, rambut ikut terlihat di fotonya).
+function ambil(bahan, n, buatSatu) {
+  const out = [];
+  for (const b of bahan) {
+    if (out.length >= n) break;
+    const q = buatSatu(b, out.length);
+    if (q) out.push(q);
+  }
+  return out;
+}
+// Pilihan jawaban selalu SATU KATEGORI dengan jawabannya (Keluarga, Perasaan, Bagian tubuh,
+// Hewan, Buah & sayur), agar anak tidak bingung: soal hewan -> semua pilihan hewan.
+const MIN_PENGECOH = 3;
+const sekategori = (D, kat) => D.foto.filter((x) => x.kat === kat);
 
 function soalHuruf(urut, D, rng) {
   const semua = D.huruf;
@@ -143,13 +160,11 @@ function soalHuruf(urut, D, rng) {
 }
 
 function soalKata(jenis, it, D, rng) {
-  const q = { jenis, benar: it.kata, kata: it.kata, foto: it.foto };
-  if (jenis === "fotoKata") {
-    q.pilihan = acak([it.kata, ...pengecoh(it.kata, D.kata, 3, rng, (k) => miripKata(it.kata, k))], rng);
-  } else {
-    const lain = pengecoh(it, D.foto, 3, rng, (x) => miripKata(it.kata, x.kata) + (x.kat === it.kat ? 4 : 0), (x) => x.kata.toLowerCase());
-    q.pilihan = acak([it, ...lain], rng).map((x) => [x.kata, x.foto]);
-  }
+  const q = { jenis, benar: it.kata, kata: it.kata, foto: it.foto, kat: it.kat };
+  const lain = pengecoh(it, sekategori(D, it.kat), 3, rng, (x) => miripKata(it.kata, x.kata), (x) => x.kata.toLowerCase());
+  if (lain.length < MIN_PENGECOH) return null;
+  q.pilihan = jenis === "fotoKata" ? acak([it, ...lain], rng).map((x) => x.kata)
+    : acak([it, ...lain], rng).map((x) => [x.kata, x.foto]);
   return q;
 }
 
@@ -169,19 +184,24 @@ function soalSeret(it, D, rng) {
 function soalKalimat(jenis, [kalimat, foto, kunci], D, rng) {
   const kata = pecah(kalimat);
   const j = kata.findIndex((t) => t.toLowerCase() === kunci);
-  const q = { jenis, kalimat, foto, kunci, kata, j };
+  const kat = D.kat.get(foto);
+  const q = { jenis, kalimat, foto, kunci, kata, j, kat };
+  const kataKat = sekategori(D, kat).map((x) => x.kata.toLowerCase());
   if (jenis === "cocok") {
-    // pengecoh: kalimat sepola ("Saya sedih." vs "Saya sakit."), kata kuncinya paling mirip
-    const polaK = kalimat.replace(kunci, "_");
-    const lain = pengecoh([kalimat, foto, kunci], D.kalimat, 2, rng,
-      ([k, , kk]) => (k.replace(kk, "_") === polaK ? 30 : 0) + miripKata(kunci, kk), ([, , kk]) => kk);
+    // pengecoh: kalimat sekategori & sepola ("Saya sedih." vs "Saya sakit."), kata kunci paling mirip
+    const lain = pengecoh([kalimat, foto, kunci], D.kalimat.filter((x) => D.kat.get(x[1]) === kat), 2, rng,
+      ([, , kk]) => miripKata(kunci, kk), ([, , kk]) => kk);
+    if (lain.length < 2) return null;
     q.benar = kalimat;
     q.pilihan = acak([kalimat, ...lain.map((x) => x[0])], rng);
   } else if (jenis === "lengkapi") {
+    const lain = pengecoh(kunci, kataKat, 3, rng, (k) => miripKata(kunci, k));
+    if (lain.length < MIN_PENGECOH) return null;
     q.benar = kata[j];
-    q.pilihan = acak([kata[j], ...pengecoh(kunci, D.kata, 3, rng, (k) => miripKata(kunci, k)).map((k) => k.toLowerCase())], rng);
+    q.pilihan = acak([kata[j], ...lain], rng);
   } else {
-    const [salah] = pengecoh(kunci, D.kata, 1, rng, (k) => miripKata(kunci, k));
+    const [salah] = pengecoh(kunci, kataKat, 1, rng, (k) => miripKata(kunci, k));
+    if (!salah) return null;
     const keping = [...kata, salah.toLowerCase()];
     const benarUrut = kata.map((_, i) => i);
     let ac = acak(keping.map((_, i) => i), rng);

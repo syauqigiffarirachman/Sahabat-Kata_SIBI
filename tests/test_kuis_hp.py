@@ -51,6 +51,8 @@ const fotoAda = new Set(D.foto.map((x) => x.foto));
 const kataFoto = new Map(D.foto.map((x) => [x.kata.toLowerCase(), x.foto]));
 const mirip = (a, b) => S.MIRIP_TANGAN.some((g) => g.includes(a) && g.includes(b));
 const stat = { awalSama: 0, kataOpsi: 0, tanganMirip: 0, tanganOpsi: 0 };
+const katKata = new Map(D.foto.map((x) => [x.kata.toLowerCase(), x.kat]));
+const katKalimat = new Map(D.kalimat.map((x) => [x[0], D.kat.get(x[1])]));
 for (const L of S.LEVEL) {
   for (let s = 0; s < 1500; s++) {
     const soal = S.buatSoal(L.id, L.soal, D, rng);
@@ -70,6 +72,10 @@ for (const L of S.LEVEL) {
         const nama = q.jenis === "cocok" ? q.pilihan.map((k) => D.kalimat.find((x) => x[0] === k)[2]) : nilai.map((x) => x.toLowerCase());
         for (let i = 0; i < nama.length; i++) for (let j = i + 1; j < nama.length; j++)
           if (S.bentrok(nama[i], nama[j])) catat("pilihan bentrok", q);
+        // semua pilihan satu kategori dengan jawabannya (soal hewan -> semua hewan)
+        const katP = q.jenis === "cocok" ? nilai.map((k) => katKalimat.get(k)) : q.jenis === "awal" ? [] : nilai.map((k) => katKata.get(k.toLowerCase()));
+        const katQ = q.kat || katKata.get(String(q.kata).toLowerCase());
+        if (katP.some((k) => k !== katQ)) catat("pilihan beda kategori", q);
         if (Array.isArray(q.pilihan[0])) for (const [k, f] of q.pilihan) if (kataFoto.get(k.toLowerCase()) !== f) catat("foto salah pasang", q);
       }
       if (["tangan", "pilihTangan"].includes(q.jenis)) {
@@ -85,7 +91,6 @@ for (const L of S.LEVEL) {
         const lain = q.pilihan.filter((k) => k !== q.benar);
         stat.kataOpsi += lain.length;
         stat.awalSama += lain.filter((k) => k[0].toLowerCase() === q.benar[0].toLowerCase()).length;
-        if (!lain.some((k) => k[0].toLowerCase() === q.benar[0].toLowerCase())) catat("pengecoh kata tidak mirip", q);
       }
       if (["fotoKata", "kataFoto", "isyaratFoto"].includes(q.jenis) && kataFoto.get(q.benar.toLowerCase()) !== q.foto) catat("kata-foto salah", q);
       if (q.jenis === "seret") {
@@ -96,6 +101,7 @@ for (const L of S.LEVEL) {
       }
       if (q.jenis === "lengkapi" && q.kata[q.j] !== q.benar) catat("lengkapi", q);
       if (q.jenis === "susun") {
+        if (katKata.get(q.keping.at(-1)) !== q.kat) catat("keping susun beda kategori", q);
         if (q.keping.length !== q.kata.length + 1 || q.kata.includes(q.keping.at(-1))) catat("susun keping", q);
         if ([...q.acak].sort((a, b) => a - b).join() !== q.keping.map((_, i) => i).join()) catat("susun acak", q);
         if (q.benar !== q.kata.join(" ")) catat("susun benar", q);
@@ -121,6 +127,7 @@ def test_ribuan_sesi_kuis_valid_dan_menantang(tmp_path):
     hasil = json.loads(out.stdout)
     assert hasil["masalah"] == []
     st = hasil["stat"]
-    # mayoritas pengecoh kata berhuruf awal sama; mayoritas pengecoh tangan berbentuk mirip
-    assert st["awalSama"] / st["kataOpsi"] > 0.6, st
+    # pengecoh kata kini wajib SEKATEGORI (permintaan guru), jadi yang berhuruf awal sama lebih jarang;
+    # mayoritas pengecoh tangan tetap berbentuk mirip
+    assert st["awalSama"] / st["kataOpsi"] > 0.15, st
     assert st["tanganMirip"] / st["tanganOpsi"] > 0.6, st

@@ -6,7 +6,7 @@
 // Normalisasi sama persis dengan sibi/core/normalize.py.
 import { ucapkan, diam, bisaDengar, dengar } from "./suara.js";
 import { gbr } from "./gambar.js";
-import { kunci, token, judul as judulKata, saranKata, saranKalimat, rapikan } from "./kosakata.js";
+import { kunci, token, saranKata, saranKalimat, rapikan } from "./kosakata.js";
 import { PengenalKalimat } from "./kalimat.js";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -101,131 +101,6 @@ class PenstabilHuruf {
   }
 }
 
-// Isyarat kata: bentuk jari (pose diam) + lintasan pergelangan (gerak).
-// Port sibi/core/classifier_word.py (tebak_dengan_gerak); jaga keduanya tetap sejalan.
-const JENDELA = 20;
-const POLA_DIAM = {
-  "11001": "SAYANG", "10001": "TELEPON", "01000": "SATU", "01100": "DUA",
-  "01110": "TIGA", "11100": "TIGA", "01111": "EMPAT", "11111": "LIMA",
-};
-const jarak = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
-
-export function bentukTangan(f) {
-  const X = (i) => f[i * 3], Y = (i) => f[i * 3 + 1];
-  const telapak = Math.hypot(X(9), Y(9)) || 1;
-  const jari = [
-    jarak(X(4), Y(4), X(5), Y(5)) > 0.6 * telapak && jarak(X(4), Y(4), X(9), Y(9)) > 0.75 * telapak ? 1 : 0,
-  ];
-  for (const [u, s] of [[8, 6], [12, 10], [16, 14], [20, 18]]) jari.push(Math.hypot(X(u), Y(u)) > Math.hypot(X(s), Y(s)) * 1.15 ? 1 : 0);
-  let minY = Infinity;
-  for (let i = 5; i < 21; i++) minY = Math.min(minY, Y(i));
-  const jempolAtas = Y(4) < minY - 0.15 * telapak;
-  const ujung = [4, 8, 12, 16, 20];
-  const cx = ujung.reduce((a, i) => a + X(i), 0) / 5, cy = ujung.reduce((a, i) => a + Y(i), 0) / 5;
-  const sebar = Math.max(...ujung.map((i) => jarak(X(i), Y(i), cx, cy)));
-  const kuncup = sebar < 0.4 * telapak && Math.hypot(X(8), Y(8)) > 1.2 * telapak;
-  return { jari, jempolAtas, kuncup };
-}
-
-function jenisTangan(f) {
-  const b = bentukTangan(f), j = b.jari, n = j[1] + j[2] + j[3] + j[4];
-  if (b.kuncup) return "kuncup";
-  if (n === 0) return j[0] && b.jempolAtas ? "jempol" : "kepal";
-  if (n >= 4 || (n === 3 && j[0])) return "terbuka";
-  if (j[1] && !j[3] && !j[4]) return "tunjuk";
-  return "lain";
-}
-
-export function poseDiam(f) {
-  const b = bentukTangan(f);
-  if (b.kuncup) return null;
-  const k = b.jari.join("");
-  if (k === "10000" && b.jempolAtas) return "BAGUS";
-  return POLA_DIAM[k] || null;
-}
-
-export function bolakBalik(nilai, ambang) {
-  if (nilai.length < 3) return 0;
-  let rendah = nilai[0], tinggi = nilai[0], arah = 0, ekstrem = 0, balik = 0;
-  for (const v of nilai.slice(1)) {
-    if (arah === 0) {
-      rendah = Math.min(rendah, v); tinggi = Math.max(tinggi, v);
-      if (v - rendah >= ambang) { arah = 1; ekstrem = v; } else if (tinggi - v >= ambang) { arah = -1; ekstrem = v; }
-    } else if (arah === 1) {
-      if (v > ekstrem) ekstrem = v; else if (ekstrem - v >= ambang) { arah = -1; ekstrem = v; balik++; }
-    } else if (v < ekstrem) ekstrem = v; else if (v - ekstrem >= ambang) { arah = 1; ekstrem = v; balik++; }
-  }
-  return balik;
-}
-
-function mayoritas(daftar) {
-  const n = new Map();
-  for (const v of daftar) n.set(v, (n.get(v) || 0) + 1);
-  let terbaik = "", jml = 0;
-  for (const [v, c] of n) if (c > jml) { terbaik = v; jml = c; }
-  return [terbaik, daftar.length ? jml / daftar.length : 0];
-}
-
-const rentang = (a) => Math.max(...a) - Math.min(...a);
-
-/** frames: N x 63 fitur; gerak: N x [x, y, ukuranTelapak] pergelangan di gambar (0..1). */
-export function tebakKata(frames, gerak) {
-  if (frames.length < 8 || gerak.length !== frames.length) return ["-", 0];
-  const x = gerak.map((g) => g[0]), y = gerak.map((g) => g[1]), s = gerak.map((g) => g[2]);
-  const urut = [...s].sort((a, b) => a - b);
-  const ukuran = (urut.length % 2 ? urut[urut.length >> 1] : (urut[urut.length / 2 - 1] + urut[urut.length / 2]) / 2) || 0.1;
-  const rx = rentang(x), ry = rentang(y);
-  let jalur = 0;
-  for (let i = 1; i < x.length; i++) jalur += Math.hypot(x[i] - x[i - 1], y[i] - y[i - 1]);
-  const bersih = Math.hypot(x[x.length - 1] - x[0], y[y.length - 1] - y[0]);
-
-  const [jenis, porsi] = mayoritas(frames.map(jenisTangan));
-  const ujungX = frames.map((f) => f[24]);
-  const balikX = bolakBalik(x, 0.25 * ukuran), balikY = bolakBalik(y, 0.2 * ukuran);
-  const balikS = bolakBalik(s, 0.08 * ukuran), balikUjung = bolakBalik(ujungX, 0.15);
-
-  if (porsi >= 0.6) {
-    if (jenis === "kuncup" && (balikY >= 2 || balikS >= 2 || balikX >= 2)) return ["MAKAN", 0.84];
-    if (jenis === "terbuka" && (balikX >= 2 || balikUjung >= 2)) return ["HALO", Math.min(0.93, 0.8 + 0.03 * Math.max(balikX, balikUjung))];
-    if (jenis === "tunjuk" && (balikX >= 2 || balikUjung >= 2)) return ["TIDAK", 0.86];
-    const besar = Math.max(rx, ry);
-    const melingkar = rx > 0.3 * ukuran && ry > 0.3 * ukuran && rx / Math.max(ry, 1e-6) > 0.4 && rx / Math.max(ry, 1e-6) < 2.5
-      && jalur > 2.2 * besar && bersih < 0.5 * besar;
-    if (jenis === "kepal" && melingkar) return ["MAAF", 0.84];
-    if (jenis === "kepal" && balikY >= 2 && rx < ry * 0.6) return ["YA", 0.85];
-    const turun = y[y.length - 1] - y[0];
-    if (jenis === "terbuka" && turun > 0.5 * ukuran && turun > 0.7 * ry && balikX < 2) return ["TERIMA KASIH", 0.82];
-    if (jenis === "tunjuk" && turun > 0.45 * ukuran && turun > 0.7 * ry) return ["SAYA", 0.8];
-  }
-  if (rx < 0.18 * ukuran && ry < 0.18 * ukuran && rentang(s) < 0.15 * ukuran) {
-    const [kata, p] = mayoritas(frames.map((f) => poseDiam(f) || "-"));
-    if (kata !== "-" && p >= 0.75) return [kata, 0.8 + 0.12 * p];
-  }
-  return ["-", 0];
-}
-
-class PenstabilKata {
-  constructor() { this.frames = []; this.gerak = []; this.jeda = 0; this.ditahan = ""; }
-  update(f, g) {
-    if (this.jeda > 0) {
-      this.jeda--; this.frames = []; this.gerak = [];
-      if (!f) this.ditahan = "";
-      return null;
-    }
-    if (!f) { this.frames = []; this.gerak = []; this.ditahan = ""; return null; }
-    this.frames.push(f); this.gerak.push(g);
-    if (this.frames.length > JENDELA) { this.frames.shift(); this.gerak.shift(); }
-    if (this.frames.length < JENDELA) return null;
-    const [kata, yakin] = tebakKata(this.frames, this.gerak);
-    if (kata !== this.ditahan) this.ditahan = "";
-    if (kata !== "-" && yakin >= 0.75 && kata !== this.ditahan) {
-      this.ditahan = kata; this.jeda = 25; this.frames = []; this.gerak = [];
-      return [kata, yakin];
-    }
-    return null;
-  }
-}
-
 // ------------------------------------------------------------ MediaPipe
 let pendeteksi = null;
 async function muatPendeteksi() {
@@ -299,7 +174,6 @@ const IKON = {
 };
 
 function subKamera(el, alat) {
-  const daftarKamera = Object.entries(alat.K.kataKamera || {});
   // kalimat perkenalan (sama dengan Kamus > Kalimat); dikenali bila pola dari video guru sudah ada
   const templat = (alat.K.templatKalimat && alat.K.templatKalimat.kalimat) || [];
   const adaPola = new Set(templat.map((t) => t.nama));
@@ -307,10 +181,10 @@ function subKamera(el, alat) {
   el.innerHTML = `
     <div class="segmen" role="group" aria-label="Mode">
       <button type="button" data-mode="huruf" aria-pressed="true">🔤 Eja huruf</button>
-      <button type="button" data-mode="kata" aria-pressed="false">🤟 Isyarat kata</button>
+      <button type="button" data-mode="kata" aria-pressed="false">🙋 Isyarat kalimat</button>
     </div>
     <div class="layar-kamera cermin" id="layar">
-      <div class="pesan" id="pesan">Tekan <b>Mulai kamera</b>, lalu eja kata dengan isyarat huruf atau tunjukkan isyarat kata.</div>
+      <div class="pesan" id="pesan">Tekan <b>Mulai kamera</b>, lalu eja kata dengan isyarat huruf atau peragakan kalimat perkenalan.</div>
     </div>
     <div class="baris" style="margin-top:10px">
       <button type="button" class="btn utama" id="mulai">▶ Mulai kamera</button>
@@ -331,21 +205,15 @@ function subKamera(el, alat) {
         ${adaPola.has(nama) ? '<small class="siap">✔ siap dikenali</small><br>Lakukan isyaratnya seperti video guru di Kamus › Kalimat.'
           : '<small>⏳ menunggu video guru</small><br>Kamera bisa mengenali kalimat ini setelah video guru dimasukkan.'}</div></div>`).join("")}
     </details>
-    <details class="isyarat daftar-kamera">
-      <summary>${daftarKamera.length} isyarat kata yang dikenali kamera</summary>
-      ${daftarKamera.map(([k, v]) => `<div class="kk-baris"><span>${v.emoji}</span><div><b>${esc(judulKata(k))}</b>
-        <small>${v.jenis === "diam" ? "tahan diam" : "bergerak"}</small><br>${esc(v.cara)}</div></div>`).join("")}
-      <p class="kecil">Kata lain (${alat.K.kosakata.length} kosakata anak) bisa dieja huruf demi huruf; saran kata muncul otomatis.</p>
-    </details>
     <p class="kecil" id="tip-mode"></p>`;
 
   const TIP = {
     huruf: "Eja huruf demi huruf (tahan ± setengah detik per huruf). Saran kata muncul di bawah; tekan untuk memakainya. Untuk huruf ganda, turunkan tangan sebentar lalu ulangi.",
-    kata: "Lakukan isyarat kata (lihat daftar di atas). Isyarat diam: tahan ±1 detik. Kata masuk ke kalimat yang sama dengan ejaan huruf.",
+    kata: "Peragakan kalimat perkenalan seperti video guru di Kamus › Kalimat, lalu turunkan tangan. Kalimat masuk ke teks yang sama dengan ejaan huruf.",
   };
   const s = {
     mode: "huruf", depan: true, aktif: false, stream: null, raf: 0, terakhir: 0, prob: null, teks: "",
-    huruf: new PenstabilHuruf(), kata: new PenstabilKata(), kal: new PengenalKalimat(templat), model: null, det: null,
+    huruf: new PenstabilHuruf(), kal: new PengenalKalimat(templat), model: null, det: null,
   };
   const layar = $("#layar", el), teksEl = $("#teks", el), btnMulai = $("#mulai", el);
   let video = null, kanvas = null, ctx = null, tebakan = null;
@@ -467,30 +335,17 @@ function subKamera(el, alat) {
     tebakan.querySelector(".tahan i").style.width = `${Math.round(s.huruf.kemajuan(now) * 100)}%`;
   }
 
+  // Mode kalimat: hanya kalimat perkenalan yang polanya diambil dari video guru (kalimat.js).
   function prosesKata(lm, vw, vh, now) {
-    let f = null, g = null;
-    if (lm) {
-      f = fitur(lm, vw, vh, s.model.rasio_latih);
-      // pergelangan di gambar (dicerminkan seperti fitur) + panjang telapak sebagai skala
-      g = [1 - lm[0].x, lm[0].y, Math.hypot(lm[9].x - lm[0].x, lm[9].y - lm[0].y)];
-    }
     const kal = s.kal.update(lm, vw, vh, now);
-    const hasil = kal || s.kata.update(f, g);
     const b = tebakan.querySelector("b");
     if (kal) {
-      // kalimat dari pola guru: tulis apa adanya, lalu mulai ulang pengenal kata agar tidak ganda
       tambahKata(kal[0]); tulis(); getar(60);
-      s.kata = new PenstabilKata();
       b.textContent = `🙋 ${kal[0]}`;
-    } else if (hasil) {
-      tambahKata(hasil[0]); tulis(); getar(40);
-      const info = alat.K.kataKamera[hasil[0]];
-      b.textContent = `${info ? info.emoji + " " : ""}${hasil[0]}`;
     } else if (!lm) b.textContent = "–";
     b.classList.toggle("kata", b.textContent.length > 2);
-    tebakan.querySelector("small").textContent = lm ? "isyaratkan kata" : "tunjukkan tangan";
-    const isi = Math.max(s.kata.frames.length / 20, s.kal.kemajuan());
-    tebakan.querySelector(".tahan i").style.width = `${Math.round(Math.min(1, isi) * 100)}%`;
+    tebakan.querySelector("small").textContent = !s.kal.siap ? "menunggu video guru" : lm ? "peragakan kalimat" : "tunjukkan tangan";
+    tebakan.querySelector(".tahan i").style.width = `${Math.round(Math.min(1, s.kal.kemajuan()) * 100)}%`;
   }
 
   btnMulai.onclick = () => (s.aktif ? berhenti() : mulai());
@@ -500,7 +355,6 @@ function subKamera(el, alat) {
     s.mode = b.dataset.mode;
     el.querySelectorAll("[data-mode]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     s.huruf.reset();
-    s.kata = new PenstabilKata();
     s.kal = new PengenalKalimat(templat);
     tulis();
   });
