@@ -429,7 +429,9 @@ const HALAMAN = { belajar, kamus, kuis, eja, kamera };
 // ------------------------------------------------------------ mulai
 async function mulai() {
   try {
-    K = await (await fetch("data/konten.json")).json();
+    // no-cache: selalu tanya server apakah isi berubah (versi web di GitHub Pages disimpan browser
+    // 10 menit; tanpa ini video/kalimat baru tidak muncul sampai cache kedaluwarsa).
+    K = await (await fetch("data/konten.json", { cache: "no-cache" })).json();
   } catch (e) {
     isi.innerHTML = '<div class="kosong">Gagal memuat isi aplikasi. Tutup lalu buka lagi aplikasinya.</div>';
     return;
